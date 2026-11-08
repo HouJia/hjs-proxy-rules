@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# 将 houjia.local-template.* 推送到 CONFIG_PAIR_GIST（新增文件名，不覆盖历史 config.local.*）
+# 将 houjia.local-template.* 推送到 CONFIG_PAIR_GIST（Gist 里只保留这两个文件；历史 config.local.* 已于 2026-11-08 删除）
 # =============================================================================
 set -euo pipefail
 
@@ -42,7 +42,7 @@ gh gist edit "${CONFIG_PAIR_GIST_ID}" --filename houjia.local-template.yaml "${Y
   || gh gist edit "${CONFIG_PAIR_GIST_ID}" --add houjia.local-template.yaml "${YAML}"
 gh gist edit "${OVERRIDE_GIST_ID}" --filename override.local.ini "${OVERRIDE}"
 
-echo "ok: 已更新 gist 中的 houjia.local-template.*（未改动历史 config.local.*）"
+echo "ok: 已更新 gist 中的 houjia.local-template.*"
 
 sleep 3
 VERIFY="${ROOT}/verge/derive/scripts/verify-native-split.sh"
