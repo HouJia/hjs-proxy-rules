@@ -19,6 +19,7 @@ updated: 2026-10-27 09:29:51 CST (UTC+8)
 |---|---|
 | 2026-10-27 09:29:51 CST (UTC+8) | 补齐规则标准发布链：节点入口 IP 硬 DIRECT 由本机私有覆写注入（公开片段不含 IP）；INI/YAML 同源包含 UDP443 拦截；验证链接由私有环境变量提供并脱敏，明确 provider 成员需实机复核。保留既有广告及国内域名未提交改动。 |
 | 2026-11-08 23:00:29 CST (UTC+8) | 境外 AI 分组新增 Claude Code 遥测域名 `datadoghq.com` 与 `browser-intake-us5-datadoghq.com`，与 Claude 主域名同组；重新合成 INI、渲染 YAML，65 项回归通过。 |
+| 2026-11-08 23:19:36 CST (UTC+8) | `privacy-guard.sh` 新增私有 IP 检查：以本机 `override.local.ini` 与 `private-denylist.local.txt` 里的 IP 为清单，检查已跟踪文件、暂存区和全部历史，并可安装 pre-commit 钩子；起因是节点入口 IP 曾被写进公开规则源。 |
 
 ## 验证
 
