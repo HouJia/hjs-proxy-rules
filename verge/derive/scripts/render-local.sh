@@ -350,6 +350,7 @@ done <"${TEMPLATE}" >"${tmp_ini}"
   # 从片段文件生成格式化的规则（保留注释和分隔）
   fragments=(
     "00-private.ini"
+    "05-webrtc.ini"
     "10-ads.ini"
     "20-cursor.ini"
     "30-ai.ini"

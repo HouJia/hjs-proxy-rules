@@ -14,7 +14,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 INI="${ROOT}/verge/generated/houjia.local-template.ini"
 
-SUBCONVERTER_VERIFY_URL="${SUBCONVERTER_VERIFY_URL:-http://192.168.0.6:25500/sub?target=clash&url=https%3A%2F%2Fcc.hjshome.cc%2Fclash%2F2nyd0fv1fx7bihor&insert=false&config=https%3A%2F%2Fgist.githubusercontent.com%2FHouJia%2F54a5b224ac542a03beebf6701053269f%2Fraw%2Fhoujia.local-template.ini&emoji=true&list=true&tfo=false&scv=true&fdn=false&expand=true&sort=false&new_name=true}"
+SUBCONVERTER_VERIFY_URL="${SUBCONVERTER_VERIFY_URL:-}"
+[[ -n "${SUBCONVERTER_VERIFY_URL}" ]] || { echo "error: 请通过环境变量 SUBCONVERTER_VERIFY_URL 提供私有验证链接" >&2; exit 2; }
 GIST_RAW_INI_URL="${GIST_RAW_INI_URL:-https://gist.githubusercontent.com/HouJia/54a5b224ac542a03beebf6701053269f/raw/houjia.local-template.ini}"
 
 [[ -f "${INI}" ]] || {
@@ -64,7 +65,7 @@ fi
 tmp_yaml="$(mktemp)"
 trap 'rm -f "${tmp_yaml}"' EXIT
 if ! curl -sfL "${SUBCONVERTER_VERIFY_URL}" -o "${tmp_yaml}"; then
-  fail "无法 curl SubConverter（${SUBCONVERTER_VERIFY_URL}）"
+  fail "无法拉取 SubConverter（私有链接已隐藏）"
 else
   pass "SubConverter YAML 已拉取"
   python3 - "${tmp_yaml}" <<'PY' || failures=$((failures + 1))
@@ -85,16 +86,26 @@ if not native:
     failed.append("缺少 底座 · 🏠 原生 ISP")
 else:
     proxies = native.get("proxies", [])
-    non_native = [p for p in proxies if not native_re.search(str(p))]
-    if non_native:
-        failed.append(f"原生 ISP 组含非原生节点: {non_native}")
-    if not any(native_re.search(str(p)) for p in proxies):
-        failed.append(f"原生 ISP 组无原生节点: {proxies}")
+    all_node_names = [str(p.get("name", "")) for p in data.get("proxies", []) if isinstance(p, dict)]
+    provider_backed = bool(native.get("use"))
+    if provider_backed and not native.get("filter"):
+        failed.append("原生 ISP provider 组缺少过滤条件")
+    sub_has_native = any(native_re.search(n) for n in all_node_names)
+    if sub_has_native:
+        non_native = [p for p in proxies if not native_re.search(str(p))]
+        if non_native:
+            failed.append(f"原生 ISP 组含非原生节点: {non_native}")
+        if not any(native_re.search(str(p)) for p in proxies):
+            failed.append(f"原生 ISP 组无原生节点: {proxies}")
+    else:
+        non_native = [p for p in proxies if str(p) not in ("DIRECT", "COMPATIBLE") and not native_re.search(str(p))]
+        if non_native:
+            failed.append(f"无原生节点订阅下 原生 ISP 组含异常节点: {non_native}")
 if failed:
     for item in failed:
         print(f"FAIL: {item}", file=sys.stderr)
     sys.exit(1)
-print("PASS: 全部 url-test 无原生/isp；原生 ISP 组仅原生/isp")
+print("PASS: 内联 url-test 排除原生/ISP；原生 ISP 内联成员或 provider 过滤结构通过（provider 实际成员另验）")
 PY
 fi
 
