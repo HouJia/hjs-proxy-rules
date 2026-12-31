@@ -3,7 +3,7 @@ title: 修改记录
 description: 本仓定制修改与验证记录。
 category: projects
 created: 2026-10-27 09:29:51 CST (UTC+8)
-updated: 2027-01-01 03:20:24 CST (UTC+8)
+updated: 2027-01-01 04:16:09 CST (UTC+8)
 ---
 
 # 修改记录
@@ -35,3 +35,7 @@ updated: 2027-01-01 03:20:24 CST (UTC+8)
 ## 2027-01-01 03:48:08 CST (UTC+8)
 
 增加公开发布回归，验证私有覆写隔离、文件对范围以及回读缺失时停止。运行 python3 -B tools/test_publish_pair.py。
+
+## 2027-01-01 04:16:09 CST (UTC+8)
+
+持续集成加入配置与隔离发布回归，限制仓库权限并避免在日志打印扫描命中原文。

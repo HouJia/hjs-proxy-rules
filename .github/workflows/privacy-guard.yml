@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main, master, 'jace/main', 'jace/dev']
 
+permissions:
+  contents: read
+
 jobs:
   privacy-scan:
     runs-on: ubuntu-latest
@@ -18,6 +21,13 @@ jobs:
 
       - name: 检查已跟踪内容及隔离构建
         run: python3 tools/public.py index && python3 tools/public.py test
+      - name: 公开模板与隔离发布回归
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python -m pip install PyYAML==6.0.2
+          bash verge/derive/scripts/render-local.sh
+          python -B tools/test_publish_pair.py
       - name: Run Privacy Guard scan
         run: |
           echo "🔒 Privacy Guard: 启动云端扫描..."
@@ -47,7 +57,7 @@ jobs:
           done
           
           # 扫描文件内容
-          if ! bash verge/scripts/privacy-guard.sh files; then
+          if ! bash verge/scripts/privacy-guard.sh files >/dev/null 2>&1; then
             echo "❌ 文件内容扫描失败" >&2
             EXIT_CODE=1
           fi
