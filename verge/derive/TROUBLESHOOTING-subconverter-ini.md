@@ -83,10 +83,10 @@ custom_proxy_group=组名`类型`filter正则`测速URL`间隔,,容差
 - `(?i)`：不区分大小写（匹配 `ISP`、`isp`、`原生` 等）
 - 负向前瞻 `(?!…)`：节点名含这些子串则**不进入**该 url-test 组
 
-### 底座 · ♻️ 自动最优（catch-all，**可以**用末尾 `.*$`）
+### 底座 · ♻️ 最优节点（catch-all，**可以**用末尾 `.*$`）
 
 ```ini
-custom_proxy_group=底座 · ♻️ 自动最优`url-test`(?i)^(?!.*(海外用户专用|原生|isp)).*$`http://www.gstatic.com/generate_204`300,,50
+custom_proxy_group=底座 · ♻️ 最优节点`url-test`(?i)^(?!.*(海外用户专用|原生|isp)).*$`http://www.gstatic.com/generate_204`300,,50
 ```
 
 ### 地区 url-test（**禁止**在地区关键字后再加 `.*$`）
@@ -115,9 +115,9 @@ custom_proxy_group=底座 · 🏠 原生 ISP`select`(?i).*(原生|isp).*
 
 | 组 | 类型 | 节点来源 | 说明 |
 |----|------|----------|------|
-| 底座 · ♻️ 自动最优 | url-test | 非原生、非 ISP | **不含**「原生 ISP」子组选项 |
+| 底座 · ♻️ 最优节点 | url-test | 非原生、非 ISP | **不含**「原生 ISP」子组选项 |
 | 底座 · 🏠 原生 ISP | select | 名称含「原生」或 `isp` | 手动选用 |
-| 底座 · 🔌 国内直连 | select | DIRECT + 可切原生/自动最优 | 顺序：直连 → 原生 ISP → 自动最优 |
+| 底座 · 🔌 国内直连 | select | DIRECT + 可切原生/最优节点 | 顺序：直连 → 原生 ISP → 最优节点 |
 | 含「国内直连」选项的业务 select 组 | select | — | 选项链中注入 `[]底座 · 🏠 原生 ISP` |
 
 YAML 侧（`convert-ini-to-yaml.sh` / `render-local.sh`）：除「底座 · 🏠 原生 ISP」外，所有 url-test 组仍写 `exclude-filter: '(?i)(海外用户专用|原生|isp)'`，供**直接贴 YAML** 或 Mihomo 本地 extend 路径使用；与 SubConverter 路径**并行**，不可互相替代。

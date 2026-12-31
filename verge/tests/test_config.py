@@ -187,7 +187,7 @@ class TestProxyGroups(unittest.TestCase):
     def test_100_base_groups_exist(self):
         """测试: 底座策略组必须存在"""
         base_groups = [
-            '底座 · ♻️ 自动最优',
+            '底座 · ♻️ 最优节点',
             '底座 · 🏠 原生 ISP',
             '底座 · 🔌 国内直连',
             '底座 · 🎚️ 手动切换',
@@ -254,8 +254,8 @@ class TestProxyGroups(unittest.TestCase):
             self.assertIn(group, self.yaml_group_map, f"YAML 缺少地区组: {group}")
 
     def test_105_auto_best_group_type(self):
-        """测试: 底座 · ♻️ 自动最优 必须是 url-test 类型"""
-        group = self.yaml_group_map.get('底座 · ♻️ 自动最优')
+        """测试: 底座 · ♻️ 最优节点 必须是 url-test 类型"""
+        group = self.yaml_group_map.get('底座 · ♻️ 最优节点')
         self.assertIsNotNone(group)
         self.assertEqual(group['type'], 'url-test')
         self.assertIn('url', group)
@@ -263,14 +263,14 @@ class TestProxyGroups(unittest.TestCase):
         self.assertIn('tolerance', group)
 
     def test_105b_auto_best_excludes_native_isp(self):
-        """测试: 底座 · ♻️ 自动最优 应排除原生/ISP 节点（filter 或 exclude-filter）"""
-        group = self.yaml_group_map.get('底座 · ♻️ 自动最优')
+        """测试: 底座 · ♻️ 最优节点 应排除原生/ISP 节点（filter 或 exclude-filter）"""
+        group = self.yaml_group_map.get('底座 · ♻️ 最优节点')
         self.assertIsNotNone(group)
         exclude = group.get('exclude-filter', '')
         filter_pattern = group.get('filter', '')
         combined = f"{exclude} {filter_pattern}"
-        self.assertIn('原生', combined, "自动最优应排除「原生」")
-        self.assertIn('isp', combined.lower(), "自动最优应排除 isp")
+        self.assertIn('原生', combined, "最优节点应排除「原生」")
+        self.assertIn('isp', combined.lower(), "最优节点应排除 isp")
 
     def test_105c_native_isp_group(self):
         """测试: 底座 · 🏠 原生 ISP 为手动 select，仅匹配原生/ISP 节点"""
@@ -343,10 +343,10 @@ class TestProxyGroups(unittest.TestCase):
         self.assertIsNotNone(group)
         proxies = group.get('proxies', [])
 
-        # 检查第一个选项应该是 底座 · ♻️ 自动最优
+        # 检查第一个选项应该是 底座 · ♻️ 最优节点
         if len(proxies) > 0:
-            self.assertEqual(proxies[0], '底座 · ♻️ 自动最优',
-                           "底座 · 🎚️ 手动切换 的第一个选项应该是 底座 · ♻️ 自动最优")
+            self.assertEqual(proxies[0], '底座 · ♻️ 最优节点',
+                           "底座 · 🎚️ 手动切换 的第一个选项应该是 底座 · ♻️ 最优节点")
 
     def test_110_overseas_ai_default_preference(self):
         """测试: 场景 · 🧠 境外 AI 默认优先美国节点"""
@@ -406,16 +406,16 @@ class TestProxyGroups(unittest.TestCase):
         proxies = group.get('proxies', [])
 
         # 应该包含所有主要出口选项
-        required_options = ['底座 · ♻️ 自动最优', '底座 · 🔌 国内直连', '底座 · 🎚️ 手动切换',
+        required_options = ['底座 · ♻️ 最优节点', '底座 · 🔌 国内直连', '底座 · 🎚️ 手动切换',
                            '地区 · 🇺🇸 美国节点']
         for opt in required_options:
             self.assertIn(opt, proxies, f"系统 · 🐟 漏网之鱼 缺少选项: {opt}")
         if len(proxies) >= 4:
-            self.assertEqual(proxies[0], '底座 · ♻️ 自动最优')
+            self.assertEqual(proxies[0], '底座 · ♻️ 最优节点')
             self.assertEqual(proxies[1], '底座 · 🏠 原生 ISP')
             self.assertEqual(proxies[2], '底座 · 🔌 国内直连')
             self.assertEqual(proxies[3], '底座 · 🎚️ 手动切换',
-                           '系统 · 🐟 漏网之鱼 前四项应为 自动最优、原生 ISP、国内直连、手动切换')
+                           '系统 · 🐟 漏网之鱼 前四项应为 最优节点、原生 ISP、国内直连、手动切换')
 
     def test_116_paypal_groups_order(self):
         """测试: PayPal 分组默认选项检查"""
@@ -427,13 +427,13 @@ class TestProxyGroups(unittest.TestCase):
             self.assertEqual(cn_proxies[0], '底座 · 🔌 国内直连',
                            "PayPal 国内线路默认应该是直连")
 
-        # 国际线路默认自动最优
+        # 国际线路默认最优节点
         intl_group = self.yaml_group_map.get('PayPal · 💳 国际线路')
         self.assertIsNotNone(intl_group)
         intl_proxies = intl_group.get('proxies', [])
         if len(intl_proxies) > 0:
-            self.assertEqual(intl_proxies[0], '底座 · ♻️ 自动最优',
-                           "PayPal 国际线路默认应该是自动最优")
+            self.assertEqual(intl_proxies[0], '底座 · ♻️ 最优节点',
+                           "PayPal 国际线路默认应该是最优节点")
 
     def test_process_and_quic(self):
         rules = self.yaml_data['rules']
@@ -465,8 +465,8 @@ class TestProxyGroups(unittest.TestCase):
                             f"{group['name']} url-test 的 exclude-filter 应排除「原生」")
 
     def test_118_groups_with_cn_direct_also_have_native_isp(self):
-        """测试: 含国内直连选项的业务组也应含原生 ISP（自动最优除外）"""
-        skip = {'底座 · ♻️ 自动最优', '底座 · 🏠 原生 ISP'}
+        """测试: 含国内直连选项的业务组也应含原生 ISP（最优节点除外）"""
+        skip = {'底座 · ♻️ 最优节点', '底座 · 🏠 原生 ISP'}
         for group in self.yaml_data.get('proxy-groups', []):
             name = group['name']
             if name in skip or group['type'] != 'select':
@@ -761,43 +761,46 @@ class TestOrderAndCompleteness(unittest.TestCase):
         # 获取代理组顺序
         cls.group_order = [g['name'] for g in cls.proxy_groups]
 
-    def test_400_base_groups_first(self):
-        """测试: 底座组应该排在前面且顺序正确"""
-        base_groups = [
-            '底座 · ♻️ 自动最优',
-            '底座 · 🏠 原生 ISP',
+    def test_400_first_rule_order(self):
+        """以首次规则命中排列业务组，出口组放在最后。"""
+        expected = [
             '底座 · 🔌 国内直连',
+            '场景 · 🧠 境外 AI',
+            '系统 · 📡 WebRTC',
+            '系统 · QUIC 控制',
+            '系统 · 🚫 广告拦截',
+            '系统 · 🍃 应用遥测净化',
+            '工具 · 🔜 Cursor',
+            '大厂 · 👥 脸书系',
+            '场景 · 💬 即时通讯',
+            '场景 · 📢 谷歌推送',
+            '场景 · 🎬 海外音影社',
+            '场景 · 📱 TikTok',
+            '场景 · 🐙 开发源站',
+            '场景 · 📚 学术与数据',
+            '大厂 · 🔍 谷歌',
+            '大厂 · 🍎 苹果',
+            '大厂 · 💠 微软跨境',
+            '大厂 · 🪟 微软',
+            '场景 · 🎮 游戏平台',
+            'PayPal · 💳 国内线路',
+            'PayPal · 💳 国际线路',
             '底座 · 🎚️ 手动切换',
+            '系统 · 🐟 漏网之鱼',
+            '底座 · ♻️ 最优节点',
+            '地区 · 🇺🇸 美国节点',
+            '地区 · 🇭🇰 香港节点',
+            '地区 · 🌺 台湾节点',
+            '地区 · 🇸🇬 新加坡节点',
+            '地区 · 🇯🇵 日本节点',
+            '地区 · 🌍 其它国家',
+            '底座 · 🏠 原生 ISP',
         ]
-        base_indices = [self.group_order.index(g) for g in base_groups if g in self.group_order]
+        self.assertEqual(self.group_order, expected)
 
-        if len(base_indices) >= 2:
-            # 底座组应该在最前面（前6个之内，含系统 · 🐟 漏网之鱼）
-            self.assertLess(max(base_indices), 6,
-                          "底座组应该排在前面（前6个之内）")
-            # 自动最优 → 原生 ISP → 国内直连
-            self.assertLess(
-                self.group_order.index('底座 · ♻️ 自动最优'),
-                self.group_order.index('底座 · 🏠 原生 ISP'),
-                "原生 ISP 组应在自动最优之后",
-            )
-            self.assertLess(
-                self.group_order.index('底座 · 🏠 原生 ISP'),
-                self.group_order.index('底座 · 🔌 国内直连'),
-                "原生 ISP 组应在国内直连之前",
-            )
-
-    def test_401_region_groups_last(self):
-        """测试: 地区节点分组应该排在后面"""
-        region_groups = ['地区 · 🇺🇸 美国节点', '地区 · 🇭🇰 香港节点', '地区 · 🇯🇵 日本节点',
-                        '地区 · 🇸🇬 新加坡节点', '地区 · 🌺 台湾节点', '地区 · 🌍 其它国家']
-        region_indices = [self.group_order.index(g) for g in region_groups if g in self.group_order]
-        business_groups = ['工具 · 🔜 Cursor', '场景 · 🧠 境外 AI', '场景 · 🎬 海外音影社']
-        business_indices = [self.group_order.index(g) for g in business_groups if g in self.group_order]
-
-        if region_indices and business_indices:
-            self.assertGreater(min(region_indices), max(business_indices),
-                             "地区节点分组应该排在业务组之后")
+    def test_401_outlets_last(self):
+        self.assertEqual(self.group_order[-8], '底座 · ♻️ 最优节点')
+        self.assertEqual(self.group_order[-1], '底座 · 🏠 原生 ISP')
 
     def test_402_all_region_groups_present(self):
         """测试: 所有地区组都必须存在且完整"""

@@ -43,12 +43,12 @@ while IFS= read -r line; do
   fi
 done < <(rg '^custom_proxy_group=地区 ·' "${INI}" || true)
 
-# --- 检查 7：gist 美国组/自动最优 与本地关键行一致 ---
+# --- 检查 7：gist 美国组/最优节点 与本地关键行一致 ---
 local_us="$(rg '^custom_proxy_group=地区 · 🇺🇸 美国节点' "${INI}" || true)"
-local_auto="$(rg '^custom_proxy_group=底座 · ♻️ 自动最优' "${INI}" || true)"
+local_auto="$(rg '^custom_proxy_group=底座 · ♻️ 最优节点' "${INI}" || true)"
 gist_ini="$(curl -sL "${GIST_RAW_INI_URL}?t=$(date +%s)")"
 gist_us="$(printf '%s' "${gist_ini}" | rg '^custom_proxy_group=地区 · 🇺🇸 美国节点' || true)"
-gist_auto="$(printf '%s' "${gist_ini}" | rg '^custom_proxy_group=底座 · ♻️ 自动最优' || true)"
+gist_auto="$(printf '%s' "${gist_ini}" | rg '^custom_proxy_group=底座 · ♻️ 最优节点' || true)"
 
 if [[ "${local_us}" == "${gist_us}" ]]; then
   pass "gist 与本地 美国组 custom_proxy_group 一致"
@@ -56,9 +56,9 @@ else
   fail "gist 与本地 美国组不一致\n  local: ${local_us}\n  gist:  ${gist_us}"
 fi
 if [[ "${local_auto}" == "${gist_auto}" ]]; then
-  pass "gist 与本地 自动最优 custom_proxy_group 一致"
+  pass "gist 与本地 最优节点 custom_proxy_group 一致"
 else
-  fail "gist 与本地 自动最优不一致"
+  fail "gist 与本地 最优节点不一致"
 fi
 
 # --- 检查 1–5：SubConverter 运行时 YAML ---
