@@ -12,7 +12,7 @@ class PublishTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             for src in (pair.ROOT / 'verge').rglob('*'):
-                if src.is_file() and (src.name in ('render-local.sh','test_config.py','compose-ini.sh','20-routing.ini') or
+                if src.is_file() and (src.name in ('icons.json','render-local.sh','test_config.py','compose-ini.sh','20-routing.ini') or
                                       src.parent.name == 'rulesets' and src.suffix == '.ini'):
                     dst = root / src.relative_to(pair.ROOT)
                     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -23,7 +23,8 @@ class PublishTests(unittest.TestCase):
             with patch.object(pair, 'ROOT', root), patch('public.ROOT', root):
                 data = pair.render()
         self.assertEqual(set(data), {'houjia.local-template.ini','houjia.local-template.yaml'})
-        self.assertNotIn('private-canary', str(data))
+        self.assertIn('https://quicwg.org/favicon.ico',data['houjia.local-template.yaml']['content'])
+        self.assertNotIn('private-canary' , str(data))
         with patch.dict(pair.os.environ, CONFIG_PAIR_GIST_ID='0'*32), patch.object(pair.subprocess,'run') as mock:
             mock.return_value.returncode = 0
             mock.return_value.stdout = json.dumps({'files':data})

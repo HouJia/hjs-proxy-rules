@@ -448,6 +448,19 @@ done <"${TEMPLATE}" >"${tmp_ini}"
   done
 
 } >"${DST_YAML}"
+python3 - "$(dirname "${BASH_SOURCE[0]}")/../parts/icons.json" "$DST_YAML" <<'PYTHON'
+import json, sys
+from pathlib import Path
+icons = json.loads(Path(sys.argv[1]).read_text())
+path = Path(sys.argv[2])
+text = path.read_text()
+for name, url in icons.items():
+    key = f"  - name: '{name}'\n"
+    if text.count(key) != 1:
+        raise ValueError("策略组和图标表不一致")
+    text = text.replace(key, key + '    icon: ' + json.dumps(url) + '\n')
+path.write_text(text)
+PYTHON
 
 echo "已生成："
 echo "  INI:  ${DST_INI}"

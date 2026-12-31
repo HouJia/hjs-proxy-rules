@@ -17,7 +17,7 @@ def render():
         (base / 'template/config-template.ini').write_bytes(build())
         scripts = base / 'derive/scripts'
         scripts.mkdir(parents=True)
-        for src in [ROOT / 'verge/derive/scripts/render-local.sh',
+        for src in [ROOT / 'verge/derive/parts/icons.json', ROOT / 'verge/derive/scripts/render-local.sh',
                     ROOT / 'verge/tests/test_config.py',
                     *(ROOT / 'verge/derive/parts/rulesets').glob('*.ini')]:
             if src.resolve() != src or scan(src.read_bytes()):
