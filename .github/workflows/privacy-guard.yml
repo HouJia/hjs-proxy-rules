@@ -2,9 +2,9 @@ name: Privacy Guard
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'jace/main', 'jace/dev']
   pull_request:
-    branches: [main, master]
+    branches: [main, master, 'jace/main', 'jace/dev']
 
 jobs:
   privacy-scan:
@@ -16,6 +16,8 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: 检查已跟踪内容及隔离构建
+        run: python3 tools/public.py index && python3 tools/public.py test
       - name: Run Privacy Guard scan
         run: |
           echo "🔒 Privacy Guard: 启动云端扫描..."

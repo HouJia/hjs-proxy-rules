@@ -44,6 +44,7 @@ emit_ruleset_fragments() {
   # 片段文件列表（按优先级顺序）
   local fragments=(
     "00-private.ini"
+    "01-ai-process.ini"
     "05-webrtc.ini"
     "10-ads.ini"
     "20-cursor.ini"
@@ -77,7 +78,7 @@ emit_ruleset_fragments() {
             desc="${clean_line}"
           fi
         fi
-        ((line_num++))
+        ((++line_num))
       done < "${file}"
 
       # 输出分隔线和标题（对齐 YAML 格式：编号-标题）
@@ -92,7 +93,7 @@ emit_ruleset_fragments() {
       # 输出片段内容（保留注释，跳过前两行标题）
       local skip=0
       while IFS= read -r line || [[ -n "${line}" ]]; do
-        ((skip++))
+        ((++skip))
         [[ ${skip} -le 2 ]] && continue  # 跳过前两行标题
         # 输出所有内容（包括注释和空行）
         echo "${line}"

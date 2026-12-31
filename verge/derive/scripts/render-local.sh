@@ -89,7 +89,7 @@ while IFS= read -r line || [[ -n "${line}" ]]; do
       echo ""
       echo "; ============================================================================="
       echo "; 📋 本地私有规则（最高优先级，在标准规则之前命中）"
-      echo "; 来源：${OVERRIDE_FILE} 的 [rules] 节"
+      echo "; 来源：本机覆写 的 [rules] 节"
       echo "; ============================================================================="
       # 支持两种格式：YAML 格式（- TYPE,CONTENT,GROUP）或 INI 格式（ruleset=GROUP,[]TYPE,CONTENT）
       while IFS= read -r rule_line || [[ -n "${rule_line}" ]]; do
@@ -191,6 +191,10 @@ done <"${TEMPLATE}" >"${tmp_ini}"
       type="${parts[1]}"
       filter="${parts[2]:-}"
       options=()
+      if [[ "$filter" == '[]'* ]]; then
+        options+=("$filter")
+        filter=""
+      fi
       for ((i=3; i<${#parts[@]}; i++)); do
         options+=("${parts[i]}")
       done
@@ -308,7 +312,7 @@ done <"${TEMPLATE}" >"${tmp_ini}"
     echo ""
     echo "# ============================================================================="
     echo "# 📋 本地私有规则（最高优先级，在标准规则之前命中）"
-    echo "# 来源：${OVERRIDE_FILE} 的 [rules] 节"
+    echo "# 来源：本机覆写 的 [rules] 节"
     echo "# ============================================================================="
     while IFS= read -r line || [[ -n "${line}" ]]; do
       [[ "${line}" =~ ^[[:space:]]*# ]] && continue
@@ -350,6 +354,7 @@ done <"${TEMPLATE}" >"${tmp_ini}"
   # 从片段文件生成格式化的规则（保留注释和分隔）
   fragments=(
     "00-private.ini"
+    "01-ai-process.ini"
     "05-webrtc.ini"
     "10-ads.ini"
     "20-cursor.ini"
@@ -383,7 +388,7 @@ done <"${TEMPLATE}" >"${tmp_ini}"
           desc="${clean_line}"
         fi
       fi
-      ((line_num++))
+      ((++line_num))
     done <"${file}"
 
     echo ""
@@ -397,7 +402,7 @@ done <"${TEMPLATE}" >"${tmp_ini}"
 
     skip=0
     while IFS= read -r line || [[ -n "${line}" ]]; do
-      ((skip++))
+      ((++skip))
       [[ ${skip} -le 2 ]] && continue
       [[ -z "${line}" ]] && continue
 
@@ -417,6 +422,10 @@ done <"${TEMPLATE}" >"${tmp_ini}"
           continue
         fi
 
+        if [[ "$rule_def" == https://*/reject.txt ]]; then
+          echo "  - RULE-SET,reject-loyal,$group_name"
+          continue
+        fi
         if [[ "${rule_def}" =~ ^\[\](.+)$ ]]; then
           local_rule="${BASH_REMATCH[1]}"
           if [[ "${local_rule}" =~ ^([^,]+),(.+)$ ]]; then

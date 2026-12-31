@@ -161,7 +161,7 @@ install_hook() {
 case "${1:-}" in
   message) scan_message "${2:-}" ;;
   files)   scan_files && scan_private_ips_files ;;
-  staged)  scan_staged ;;
+  staged)  sh .githooks/pre-commit && scan_staged ;;
   history) scan_history ;;
   install-hook) install_hook ;;
   *)

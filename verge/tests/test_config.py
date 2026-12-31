@@ -435,9 +435,23 @@ class TestProxyGroups(unittest.TestCase):
             self.assertEqual(intl_proxies[0], '底座 · ♻️ 自动最优',
                            "PayPal 国际线路默认应该是自动最优")
 
+    def test_process_and_quic(self):
+        rules = self.yaml_data['rules']
+        self.assertEqual(sum(r.startswith('MATCH,') for r in rules),1)
+        self.assertTrue(rules[-1].startswith('MATCH,'))
+        self.assertEqual(sum(r.endswith(',系统 · QUIC 控制') for r in rules),1)
+        self.assertFalse(any('DST-PORT,443' in r and r.endswith(',REJECT') for r in rules))
+        pos = next(i for i,r in enumerate(rules) if r.startswith(('DOMAIN-', 'RULE-SET,')))
+        for name in ('Claude','Codex','Gemini','Grok','Antigravity'):
+            self.assertLess(rules.index('PROCESS-NAME,'+name+',场景 · 🧠 境外 AI'),pos)
+
     def test_117_all_groups_exclude_filter(self):
-        """测试: 所有代理组都有 exclude-filter；原生 ISP 组不排除原生关键字"""
+        """测试: 动态代理组都有 exclude-filter；原生 ISP 组不排除原生关键字"""
         for group in self.yaml_data.get('proxy-groups', []):
+            if group['name'] == '系统 · QUIC 控制':
+                self.assertEqual(group['proxies'], ['REJECT', 'PASS'])
+                self.assertFalse(group.get('include-all-proxies'))
+                continue
             self.assertIn('exclude-filter', group,
                         f"{group['name']} 缺少 exclude-filter")
             exclude = group.get('exclude-filter', '')

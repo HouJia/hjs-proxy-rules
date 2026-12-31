@@ -1,4 +1,6 @@
-# airport
+# hjs-proxy-rules
+
+[规则维护与新终端使用](skills/proxy-routing/SKILL.md) · 适用于 Mihomo。公开构建运行 python3 tools/public.py build。检查暂存区运行 python3 tools/public.py index。已有 Git 钩子应串联 .githooks/pre-commit，勿覆盖原有守卫。
 
 公开仓库：**不放**真实订阅链接与节点密钥；规则与说明可提交，密钥只放本机。
 

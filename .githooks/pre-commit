@@ -1,21 +1,7 @@
-#!/usr/bin/env sh
-# 提交前自动生成本机配置
-set -e
-
-ROOT="$(git rev-parse --show-toplevel)"
-
-# 检查是否修改了 INI 片段
-if git diff --cached --name-only | grep -qE '^verge/derive/parts/.*\.ini$'; then
-  echo "检测到 derive/parts/rulesets/*.ini 有修改，正在重新生成配置..." >&2
-
-  if [ -f "${ROOT}/verge/derive/scripts/render-local.sh" ]; then
-    if bash "${ROOT}/verge/derive/scripts/render-local.sh" >/dev/null 2>&1; then
-      echo "  ✓ 已自动更新 verge/generated/houjia.local-template.ini" >&2
-    else
-      echo "  ⚠ 自动生成失败，请手动运行：" >&2
-      echo "    bash verge/derive/scripts/render-local.sh" >&2
-    fi
-  fi
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+python3 tools/public.py index
+if git diff --cached --name-only | grep -Eq '^verge/(derive|template)/|^tools/public.py'; then
+  python3 tools/public.py test
 fi
-
-exit 0

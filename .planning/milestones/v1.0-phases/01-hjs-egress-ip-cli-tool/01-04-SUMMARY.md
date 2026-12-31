@@ -13,7 +13,7 @@ status: complete
 
 ## 关键文件
 
-- `/Users/hubery/.cursor/skills/hjs-egress-ip-audit/SKILL.md`（全局路径）
+- `~/.cursor/skills/hjs-egress-ip-audit/SKILL.md`（全局路径）
 - `airport/README.md`
 
 ## 自检

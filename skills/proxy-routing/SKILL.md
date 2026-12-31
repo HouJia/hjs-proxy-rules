@@ -1,0 +1,14 @@
+---
+name: proxy-routing
+description: 在本仓库维护 Mihomo 分流规则，生成公开 INI、检查私人配置隔离，指导用户生成并验证本地配置。
+---
+
+# 更新规则和恢复配置
+
+从仓库根目录操作。需要 Python 3、Bash，生成本地 YAML 另需 PyYAML。使用项目隔离环境。遇到不支持的内核先说明缺失能力。
+
+1. 从连接记录核实进程、目标、命中和期望出口。用同一目标的其他进程复验。首次发现的问题留在本机，确认稳定后才改公开片段。专属进程放在 01-ai-process.ini，域名放在 30-ai.ini，二者引用同一个境外 AI 组。不要匹配所有浏览器或解释器。
+2. 运行 bash verge/derive/scripts/compose-ini.sh -o verge/template/config-template.ini，再执行 python3 tools/public.py test 和 python3 tools/public.py index。隔离构建只用 python3 tools/public.py build。history 命令只读扫描本地已有历史，发现线索不要打印原文、改写历史或把秘密写进测试。
+3. 在没有私人文件的干净副本运行 bash verge/derive/scripts/render-local.sh。用自己控制的转换服务选取已发布的公开模板，输入节点订阅，选择 Clash，生成链接。链接本身可包含凭据。切勿用公开短链或上传功能处理私有数据。
+4. 已有可信转换结果时，在支持本机合成的 Subweb 中选择本地 YAML，家庭入口单独填写。没有家庭入口就直接使用统一规则。导出后先用 mihomo -t -f 文件校验，再以规则模式导入，先测指定端口。保留上版。换机要重新提供私有数据。
+5. QUIC 组仅控制未列入 cn 的 UDP 443。REJECT 可促使支持回退的应用重试 TCP，PASS 继续匹配。先核对客户端额外阻断和家庭端第二次判断。测试包含 AI 进程、普通浏览器、局域网、空组及家庭故障。对照新连接，失败恢复上版。
