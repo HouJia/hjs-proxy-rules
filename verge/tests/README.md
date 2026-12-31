@@ -146,7 +146,7 @@ bash verge/derive/scripts/verify-native-split.sh
 | 默认选项错误 | 组定义中的选项顺序变化 | 检查模板中 `proxies` 列表的顺序 |
 | INI/YAML 不一致 | 生成脚本转换逻辑问题 | 检查 `render-local.sh` 中的转换逻辑 |
 | url-test 仍含原生节点（SubConverter） | 只改了 YAML `exclude-filter` 或地区 filter 末尾有 `.*$` | 改 `20-routing.ini` 第三段 filter；见排障文档 |
-| pytest 过、Verge 仍旧 | gist 未 sync 或 CDN 延迟 | `sync-generated-gists.sh` + `verify-native-split.sh` |
+| pytest 过、Verge 仍旧 | gist 未 sync 或 CDN 延迟 | `sync-generated-gists.sh --apply` + `verify-native-split.sh` |
 
 ## 扩展测试
 

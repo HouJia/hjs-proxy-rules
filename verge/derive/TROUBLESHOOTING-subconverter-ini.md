@@ -128,7 +128,7 @@ YAML 侧（`convert-ini-to-yaml.sh` / `render-local.sh`）：除「底座 · �
 |------|----------|------|
 | 美国 url-test 组仍有「梅萨-原生」 | 地区 filter 末尾仍有 `.*$` | 改 `20-routing.ini`，去掉地区后的 `.*$` → compose → render → sync gist |
 | 改 YAML 无效 | 订阅走 SubConverter INI | 改 INI 第三段 filter，见上文 |
-| 本地对、Verge 仍旧 | gist CDN 延迟或未 sync | `sync-generated-gists.sh` 后等 1～2 分钟；Verge **更新订阅** |
+| 本地对、Verge 仍旧 | gist CDN 延迟或未 sync | `sync-generated-gists.sh --apply` 后等 1～2 分钟；Verge **更新订阅** |
 | pytest 过、SubConverter 不过 | 验的是本地文件，不是 gist/运行时 | 跑 `verify-native-split.sh`（含 gist + curl SubConverter） |
 | Sub-Store 与 SubConverter 行为不一致 | 两者都读 INI，但版本/正则实现差异 | 以 NAS SubConverter 实测 YAML 为准；关键行写进 pytest + verify 脚本 |
 
@@ -140,7 +140,7 @@ YAML 侧（`convert-ini-to-yaml.sh` / `render-local.sh`）：除「底座 · �
 bash verge/derive/scripts/compose-ini.sh
 bash verge/derive/scripts/render-local.sh          # 内置 65 项 pytest
 bash verge/derive/scripts/verify-native-split.sh   # INI + gist + SubConverter 交叉验收
-bash verge/derive/scripts/sync-generated-gists.sh # 推送 gist 后再跑 verify
+bash verge/derive/scripts/sync-generated-gists.sh --apply # 推送 gist 后再跑 verify
 ```
 
 `verify-native-split.sh` 检查项摘要：
@@ -162,6 +162,6 @@ bash verge/derive/scripts/sync-generated-gists.sh # 推送 gist 后再跑 verify
 |------|------|
 | [`parts/20-routing.ini`](parts/20-routing.ini) | INI 真值：策略组与 filter |
 | [`scripts/verify-native-split.sh`](scripts/verify-native-split.sh) | 交叉验收脚本 |
-| [`scripts/sync-generated-gists.sh`](scripts/sync-generated-gists.sh) | 同步 gist 并自动 verify |
+| [`scripts/sync-generated-gists.sh --apply`](scripts/sync-generated-gists.sh) | 默认离线预检，显式发布后单独验收 |
 | [`../tests/test_config.py`](../tests/test_config.py) | 配置回归测试 |
 | [`../README.md`](../README.md) | 日常 compose / render / sync 流程 |

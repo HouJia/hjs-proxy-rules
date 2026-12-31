@@ -46,7 +46,7 @@ verge/generated/config.local.ini / .yaml            ← **历史文件名**，gi
 | [`template/config-template.ini`](template/config-template.ini) | **合并后的 subconverter INI 模板**（由 compose 生成，日常改 parts 后需重跑 compose） |
 | [`derive/scripts/render-local.sh`](derive/scripts/render-local.sh) | 读模板 + 注入 `override.local.ini` 的 `[rules]` → 写出 `generated/houjia.local-template.*` |
 | [`generated/local/override.local.ini.example`](generated/local/override.local.ini.example) | 复制为 `override.local.ini`（勿提交） |
-| [`derive/scripts/sync-generated-gists.sh`](derive/scripts/sync-generated-gists.sh) | 推送 **houjia.local-template.*** 到 gist（不覆盖历史 `config.local.*`） |
+| [`derive/scripts/sync-generated-gists.sh --apply`](derive/scripts/sync-generated-gists.sh) | 隔离生成公开模板，排除私有覆写（不覆盖历史 `config.local.*`） |
 | [`derive/scripts/verify-native-split.sh`](derive/scripts/verify-native-split.sh) | INI + gist + SubConverter 原生/ISP 分流交叉验收 |
 | [`derive/TROUBLESHOOTING-subconverter-ini.md`](derive/TROUBLESHOOTING-subconverter-ini.md) | SubConverter INI 排障与原生 ISP 经验沉淀 |
 
@@ -62,7 +62,7 @@ cp verge/generated/local/override.local.ini.example verge/generated/local/overri
 1. **改通用规则：** 编辑 `verge/derive/parts/rulesets/*.ini` 或 `20-routing.ini`  
 2. **合并模板：** `bash verge/derive/scripts/compose-ini.sh -o verge/template/config-template.ini`  
 3. **生成本机稿：** `bash verge/derive/scripts/render-local.sh`  
-4. **（可选）同步 gist：** `bash verge/derive/scripts/sync-generated-gists.sh`（内含 verify）  
+4. **（可选）同步 gist：** `bash verge/derive/scripts/sync-generated-gists.sh --apply`（回读后单独执行双路径验收）
 5. **改策略组 filter 后建议交叉验收：** `bash verge/derive/scripts/verify-native-split.sh`  
 6. 新订阅 `config=` 用 gist 上 **`houjia.local-template.ini`**；旧链仍可用 **`config.local.ini`**
 
@@ -78,3 +78,5 @@ cp verge/generated/local/override.local.ini.example verge/generated/local/overri
 - 注入位置为模板内 `; >>> RULESET_INJECTION_START`，**优先于**标准 rulesets 命中
 
 更多概念见 [`docs/clash-verge/local-split-vps.md`](../docs/clash-verge/local-split-vps.md)。
+
+公开发布使用环境变量 `CONFIG_PAIR_GIST_ID`，仅写入公开模板文件对。无参数调用只做离线预检。禁止上传本机生成物和私有覆写。

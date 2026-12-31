@@ -85,7 +85,7 @@ ruleset=系统 · 📡 WebRTC,[]AND,((NETWORK,udp),(DST-PORT,19302))
 ```bash
 bash verge/derive/scripts/compose-ini.sh -o verge/template/config-template.ini
 bash verge/derive/scripts/render-local.sh
-bash verge/derive/scripts/sync-generated-gists.sh   # 推 gist
+bash verge/derive/scripts/sync-generated-gists.sh --apply   # 推 gist
 ```
 
 旁路由 LuCI **更新订阅** 后，STUN 规则应出现在 **`/etc/openclash/忍者云+cc.yaml`**，而非 `openclash_custom_rules.list`。
