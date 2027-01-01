@@ -44,11 +44,12 @@ emit_ruleset_fragments() {
   # 片段文件列表（按优先级顺序）
   local fragments=(
     "00-private.ini"
+    "00-quic.ini"
     "01-ai-process.ini"
     "05-webrtc.ini"
     "10-ads.ini"
-    "20-cursor.ini"
     "30-ai.ini"
+    "20-cursor.ini"
     "35-messaging.ini"
     "40-fcm.ini"
     "45-streaming.ini"

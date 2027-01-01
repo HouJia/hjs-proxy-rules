@@ -158,17 +158,8 @@ done <"${TEMPLATE}" >"${tmp_ini}"
 
   # 按组名输出 Mihomo exclude-filter（与 derive/parts/20-routing.ini 策略组定义配合）
   proxy_group_exclude_filter() {
-    local group_name="$1"
-    case "${group_name}" in
-    "底座 · 🏠 原生 ISP")
-      echo "(?i)海外用户专用"
-      ;;
-    *)
-      echo "(?i)(海外用户专用|原生|isp)"
-      ;;
-    esac
+    echo "(?i)(海外用户专用|原生|isp|旁路由)"
   }
-
   # 生成 proxy-groups
   echo "proxy-groups:"
   in_custom=0
@@ -206,10 +197,10 @@ done <"${TEMPLATE}" >"${tmp_ini}"
       "select")
         if [[ "${filter}" == ".*" ]]; then
           echo "    include-all-proxies: true"
-          echo "    exclude-filter: '$(proxy_group_exclude_filter "${name}")'"
+          echo "    exclude-filter: '$(proxy_group_exclude_filter)'"
         elif [[ -n "${filter}" ]]; then
           echo "    include-all-proxies: true"
-          echo "    exclude-filter: '$(proxy_group_exclude_filter "${name}")'"
+          echo "    exclude-filter: '$(proxy_group_exclude_filter)'"
           echo "    filter: '${filter}'"
         fi
         if [[ ${#options[@]} -gt 0 ]]; then
@@ -226,11 +217,11 @@ done <"${TEMPLATE}" >"${tmp_ini}"
       "url-test")
         if [[ -n "${filter}" && "${filter}" != ".*" ]]; then
           echo "    include-all-proxies: true"
-          echo "    exclude-filter: '$(proxy_group_exclude_filter "${name}")'"
+          echo "    exclude-filter: '$(proxy_group_exclude_filter)'"
           echo "    filter: '${filter}'"
         else
           echo "    include-all-proxies: true"
-          echo "    exclude-filter: '$(proxy_group_exclude_filter "${name}")'"
+          echo "    exclude-filter: '$(proxy_group_exclude_filter)'"
         fi
         url="http://www.gstatic.com/generate_204"
         interval=300
@@ -354,11 +345,12 @@ done <"${TEMPLATE}" >"${tmp_ini}"
   # 从片段文件生成格式化的规则（保留注释和分隔）
   fragments=(
     "00-private.ini"
+    "00-quic.ini"
     "01-ai-process.ini"
     "05-webrtc.ini"
     "10-ads.ini"
-    "20-cursor.ini"
     "30-ai.ini"
+    "20-cursor.ini"
     "35-messaging.ini"
     "40-fcm.ini"
     "45-streaming.ini"

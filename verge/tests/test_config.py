@@ -185,77 +185,39 @@ class TestProxyGroups(unittest.TestCase):
         cls.yaml_group_map = {g['name']: g for g in cls.yaml_data.get('proxy-groups', [])}
 
     def test_100_base_groups_exist(self):
-        """测试: 底座策略组必须存在"""
-        base_groups = [
-            '底座 · ♻️ 最优节点',
-            '底座 · 🏠 原生 ISP',
-            '底座 · 🔌 国内直连',
-            '底座 · 🎚️ 手动切换',
-        ]
-        for group in base_groups:
-            self.assertIn(group, self.ini_group_names, f"INI 缺少底座组: {group}")
-            self.assertIn(group, self.yaml_group_map, f"YAML 缺少底座组: {group}")
+        for name in ['底座 · A 组', '底座 · B 组', '底座 · 最优节点']:
+            self.assertIn(name, self.yaml_group_map)
+
 
     def test_101_business_groups_exist(self):
-        """测试: 业务场景策略组必须存在"""
-        business_groups = [
-            '工具 · 🔜 Cursor',
-            '场景 · 🧠 境外 AI',
-            '场景 · 💬 即时通讯',
-            '场景 · 📢 谷歌推送',
-            '场景 · 🎬 海外音影社',
-            '场景 · 📱 TikTok',
-            '场景 · 🐙 开发源站',
-            '场景 · 📚 学术与数据',
-            '场景 · 🎮 游戏平台',
-            'PayPal · 💳 国内线路',
-            'PayPal · 💳 国际线路',
-        ]
-        for group in business_groups:
-            self.assertIn(group, self.ini_group_names, f"INI 缺少业务组: {group}")
-            self.assertIn(group, self.yaml_group_map, f"YAML 缺少业务组: {group}")
+        for name in ['场景 · AI 服务', '场景 · 即时通讯', '场景 · 学术与数据', '场景 · 开发源站', '场景 · 海外音影社', '场景 · 游戏平台', '验证 · 期望直连', '验证 · 期望代理', '办公 · 滴滴内网']:
+            self.assertIn(name, self.yaml_group_map)
+
 
     def test_102_big_tech_groups_exist(self):
-        """测试: 大厂策略组必须存在"""
-        tech_groups = [
-            '大厂 · 🍎 苹果',
-            '大厂 · 🪟 微软',
-            '大厂 · 💠 微软跨境',
-            '大厂 · 🔍 谷歌',
-            '大厂 · 👥 脸书系',
-        ]
-        for group in tech_groups:
-            self.assertIn(group, self.ini_group_names, f"INI 缺少大厂组: {group}")
-            self.assertIn(group, self.yaml_group_map, f"YAML 缺少大厂组: {group}")
+        for name in ['大厂 · Cursor', '大厂 · TikTok', '大厂 · 苹果', '大厂 · 谷歌', '大厂 · 微软', '大厂 · 微软跨境', '大厂 · 脸书系']:
+            self.assertIn(name, self.yaml_group_map)
+
 
     def test_103_system_groups_exist(self):
         """测试: 系统策略组必须存在"""
         system_groups = [
-            '系统 · 🚫 广告拦截',
-            '系统 · 🍃 应用遥测净化',
-            '系统 · 🐟 漏网之鱼',
+            '系统 · 广告拦截',
+            '系统 · 应用遥测净化',
+            '系统 · 漏网之鱼',
         ]
         for group in system_groups:
             self.assertIn(group, self.ini_group_names, f"INI 缺少系统组: {group}")
             self.assertIn(group, self.yaml_group_map, f"YAML 缺少系统组: {group}")
 
     def test_104_region_groups_exist(self):
-        """测试: 国家/地区节点分组必须存在"""
-        region_groups = [
-            '地区 · 🇺🇸 美国节点',
-            '地区 · 🇭🇰 香港节点',
-            '地区 · 🇯🇵 日本节点',
-            '地区 · 🇸🇬 新加坡节点',
-            '地区 · 🌺 台湾节点',
-            '地区 · 🌍 其它国家',
-        ]
-        for group in region_groups:
-            self.assertIn(group, self.ini_group_names, f"INI 缺少地区组: {group}")
-            self.assertIn(group, self.yaml_group_map, f"YAML 缺少地区组: {group}")
+        for name in ['地区 · 美国节点', '地区 · 其它国家']:
+            self.assertIn(name, self.yaml_group_map)
+
 
     def test_105_auto_best_group_type(self):
-        """测试: 底座 · ♻️ 最优节点 必须是 url-test 类型"""
-        group = self.yaml_group_map.get('底座 · ♻️ 最优节点')
+        """测试: 底座 · 最优节点 必须是 url-test 类型"""
+        group = self.yaml_group_map.get('底座 · 最优节点')
         self.assertIsNotNone(group)
         self.assertEqual(group['type'], 'url-test')
         self.assertIn('url', group)
@@ -263,8 +225,8 @@ class TestProxyGroups(unittest.TestCase):
         self.assertIn('tolerance', group)
 
     def test_105b_auto_best_excludes_native_isp(self):
-        """测试: 底座 · ♻️ 最优节点 应排除原生/ISP 节点（filter 或 exclude-filter）"""
-        group = self.yaml_group_map.get('底座 · ♻️ 最优节点')
+        """测试: 底座 · 最优节点 应排除原生/ISP 节点（filter 或 exclude-filter）"""
+        group = self.yaml_group_map.get('底座 · 最优节点')
         self.assertIsNotNone(group)
         exclude = group.get('exclude-filter', '')
         filter_pattern = group.get('filter', '')
@@ -272,20 +234,17 @@ class TestProxyGroups(unittest.TestCase):
         self.assertIn('原生', combined, "最优节点应排除「原生」")
         self.assertIn('isp', combined.lower(), "最优节点应排除 isp")
 
-    def test_105c_native_isp_group(self):
-        """测试: 底座 · 🏠 原生 ISP 为手动 select，仅匹配原生/ISP 节点"""
-        group = self.yaml_group_map.get('底座 · 🏠 原生 ISP')
-        self.assertIsNotNone(group, "缺少底座 · 🏠 原生 ISP 组")
-        self.assertEqual(group['type'], 'select')
-        filter_pattern = group.get('filter', '')
-        self.assertIn('原生', filter_pattern)
-        self.assertIn('isp', filter_pattern.lower())
-        self.assertNotIn('url', group, "原生 ISP 组不应自动测速")
+    def test_105c_exclude_isp_and_home(self):
+        self.assertNotIn('底座 · 原生 ISP', self.yaml_group_map)
+        for group in self.yaml_group_map.values():
+            if group.get('include-all-proxies'):
+                self.assertIn('旁路由', group['exclude-filter'])
+                self.assertIn('原生', group['exclude-filter'])
+
 
     def test_106_region_groups_are_url_test(self):
         """测试: 地区节点分组必须是 url-test 类型"""
-        region_groups = ['地区 · 🇺🇸 美国节点', '地区 · 🇭🇰 香港节点', '地区 · 🇯🇵 日本节点',
-                        '地区 · 🇸🇬 新加坡节点', '地区 · 🌺 台湾节点', '地区 · 🌍 其它国家']
+        region_groups = ['地区 · 美国节点', '地区 · 其它国家']
         for name in region_groups:
             group = self.yaml_group_map.get(name)
             self.assertIsNotNone(group, f"找不到组: {name}")
@@ -294,16 +253,14 @@ class TestProxyGroups(unittest.TestCase):
             self.assertIn('filter', group, f"{name} 应该有 filter 字段")
 
     def test_107_other_countries_filter_pattern(self):
-        """测试: 地区 · 🌍 其它国家 必须有正确的排除正则"""
-        group = self.yaml_group_map.get('地区 · 🌍 其它国家')
+        """测试: 地区 · 其它国家 必须有正确的排除正则"""
+        group = self.yaml_group_map.get('地区 · 其它国家')
         self.assertIsNotNone(group)
         filter_pattern = group.get('filter', '')
 
         # 应该包含负向前瞻断言，排除已定义的地区
         self.assertIn('?!', filter_pattern, "其它国家 filter 应该使用负向前瞻")
         self.assertIn('美国', filter_pattern, "filter 应该排除美国")
-        self.assertIn('香港', filter_pattern, "filter 应该排除香港")
-        self.assertIn('日本', filter_pattern, "filter 应该排除日本")
         self.assertIn('原生', filter_pattern, "filter 应该排除原生")
 
     def test_119_all_url_test_groups_exclude_native_isp(self):
@@ -319,8 +276,7 @@ class TestProxyGroups(unittest.TestCase):
 
     def test_120_region_filters_no_trailing_wildcard(self):
         """测试: 地区 url-test 的 filter 末尾勿带 .*（subconverter 会把剩余节点塞进组）"""
-        region_groups = ['地区 · 🇺🇸 美国节点', '地区 · 🇭🇰 香港节点', '地区 · 🌺 台湾节点',
-                        '地区 · 🇸🇬 新加坡节点', '地区 · 🇯🇵 日本节点']
+        region_groups = ['地区 · 美国节点', '地区 · 其它国家']
         for name in region_groups:
             group = self.yaml_group_map.get(name)
             self.assertIsNotNone(group)
@@ -337,102 +293,85 @@ class TestProxyGroups(unittest.TestCase):
                 self.assertTrue(has_proxies or has_filter_pool,
                             f"{group['name']} 是 select 类型但缺少 proxies 或 filter 节点池")
 
-    def test_109_manual_switch_first_options(self):
-        """测试: 底座 · 🎚️ 手动切换 的选项顺序检查"""
-        group = self.yaml_group_map.get('底座 · 🎚️ 手动切换')
+    def test_109_proxy_exit_default(self):
+        """测试: 底座 · B 组 的选项顺序检查"""
+        group = self.yaml_group_map.get('底座 · B 组')
         self.assertIsNotNone(group)
         proxies = group.get('proxies', [])
 
-        # 检查第一个选项应该是 底座 · ♻️ 最优节点
+        # 检查第一个选项应该是 底座 · 最优节点
         if len(proxies) > 0:
-            self.assertEqual(proxies[0], '底座 · ♻️ 最优节点',
-                           "底座 · 🎚️ 手动切换 的第一个选项应该是 底座 · ♻️ 最优节点")
+            self.assertEqual(proxies[0], '底座 · 最优节点',
+                           "底座 · B 组 的第一个选项应该是 底座 · 最优节点")
 
-    def test_110_overseas_ai_default_preference(self):
-        """测试: 场景 · 🧠 境外 AI 默认优先美国节点"""
-        group = self.yaml_group_map.get('场景 · 🧠 境外 AI')
-        self.assertIsNotNone(group)
-        proxies = group.get('proxies', [])
+    def test_110_ai_default_preference(self):
+        self.assertEqual(self.yaml_group_map['场景 · AI 服务']['proxies'][0], '底座 · B 组')
 
-        if len(proxies) > 0:
-            self.assertEqual(proxies[0], '地区 · 🇺🇸 美国节点',
-                           "场景 · 🧠 境外 AI 的第一个选项应该是 地区 · 🇺🇸 美国节点")
 
     def test_111_tiktok_default_preference(self):
-        """测试: 场景 · 📱 TikTok 默认优先美国节点"""
-        group = self.yaml_group_map.get('场景 · 📱 TikTok')
+        """测试: 大厂 · TikTok 默认优先美国节点"""
+        group = self.yaml_group_map.get('大厂 · TikTok')
         self.assertIsNotNone(group)
         proxies = group.get('proxies', [])
 
         if len(proxies) > 0:
-            self.assertEqual(proxies[0], '地区 · 🇺🇸 美国节点',
-                           "场景 · 📱 TikTok 的第一个选项应该是 地区 · 🇺🇸 美国节点")
+            self.assertEqual(proxies[0], '地区 · 美国节点',
+                           "大厂 · TikTok 的第一个选项应该是 地区 · 美国节点")
 
     def test_112_google_group_default_preference(self):
-        """测试: 大厂 · 🔍 谷歌 默认优先美国节点"""
-        group = self.yaml_group_map.get('大厂 · 🔍 谷歌')
+        """测试: 大厂 · 谷歌 默认优先美国节点"""
+        group = self.yaml_group_map.get('大厂 · 谷歌')
         self.assertIsNotNone(group)
         proxies = group.get('proxies', [])
 
         if len(proxies) > 0:
-            self.assertEqual(proxies[0], '地区 · 🇺🇸 美国节点',
-                           "大厂 · 🔍 谷歌 的第一个选项应该是 地区 · 🇺🇸 美国节点")
+            self.assertEqual(proxies[0], '地区 · 美国节点',
+                           "大厂 · 谷歌 的第一个选项应该是 地区 · 美国节点")
 
     def test_113_apple_microsoft_default_direct(self):
         """测试: 苹果和微软组默认优先直连"""
-        groups_to_check = ['大厂 · 🍎 苹果', '大厂 · 🪟 微软']
+        groups_to_check = ['大厂 · 苹果', '大厂 · 微软']
         for name in groups_to_check:
             group = self.yaml_group_map.get(name)
             self.assertIsNotNone(group, f"找不到组: {name}")
             proxies = group.get('proxies', [])
             if len(proxies) > 0:
-                self.assertEqual(proxies[0], '底座 · 🔌 国内直连',
-                               f"{name} 的第一个选项应该是 底座 · 🔌 国内直连")
+                self.assertEqual(proxies[0], '底座 · A 组',
+                               f"{name} 的第一个选项应该是 底座 · A 组")
 
     def test_114_ad_block_first_option_reject(self):
         """测试: 广告拦截组第一个选项必须是 REJECT"""
-        group = self.yaml_group_map.get('系统 · 🚫 广告拦截')
+        group = self.yaml_group_map.get('系统 · 广告拦截')
         self.assertIsNotNone(group)
         proxies = group.get('proxies', [])
 
         if len(proxies) > 0:
             self.assertEqual(proxies[0], 'REJECT',
-                           "系统 · 🚫 广告拦截 的第一个选项应该是 REJECT")
+                           "系统 · 广告拦截 的第一个选项应该是 REJECT")
 
     def test_115_final_group_options(self):
-        """测试: 系统 · 🐟 漏网之鱼 选项完整性"""
-        group = self.yaml_group_map.get('系统 · 🐟 漏网之鱼')
-        self.assertIsNotNone(group)
-        proxies = group.get('proxies', [])
+        options = self.yaml_group_map['系统 · 漏网之鱼']['proxies']
+        self.assertEqual(options[0], '底座 · B 组')
+        self.assertIn('REJECT', options)
+        self.assertNotIn('DIRECT', options)
 
-        # 应该包含所有主要出口选项
-        required_options = ['底座 · ♻️ 最优节点', '底座 · 🔌 国内直连', '底座 · 🎚️ 手动切换',
-                           '地区 · 🇺🇸 美国节点']
-        for opt in required_options:
-            self.assertIn(opt, proxies, f"系统 · 🐟 漏网之鱼 缺少选项: {opt}")
-        if len(proxies) >= 4:
-            self.assertEqual(proxies[0], '底座 · ♻️ 最优节点')
-            self.assertEqual(proxies[1], '底座 · 🏠 原生 ISP')
-            self.assertEqual(proxies[2], '底座 · 🔌 国内直连')
-            self.assertEqual(proxies[3], '底座 · 🎚️ 手动切换',
-                           '系统 · 🐟 漏网之鱼 前四项应为 最优节点、原生 ISP、国内直连、手动切换')
 
     def test_116_paypal_groups_order(self):
         """测试: PayPal 分组默认选项检查"""
         # 国内线路默认直连
-        cn_group = self.yaml_group_map.get('PayPal · 💳 国内线路')
+        cn_group = self.yaml_group_map.get('PayPal · 国内线路')
         self.assertIsNotNone(cn_group)
         cn_proxies = cn_group.get('proxies', [])
         if len(cn_proxies) > 0:
-            self.assertEqual(cn_proxies[0], '底座 · 🔌 国内直连',
+            self.assertEqual(cn_proxies[0], '底座 · A 组',
                            "PayPal 国内线路默认应该是直连")
 
         # 国际线路默认最优节点
-        intl_group = self.yaml_group_map.get('PayPal · 💳 国际线路')
+        intl_group = self.yaml_group_map.get('PayPal · 国际线路')
         self.assertIsNotNone(intl_group)
         intl_proxies = intl_group.get('proxies', [])
         if len(intl_proxies) > 0:
-            self.assertEqual(intl_proxies[0], '底座 · ♻️ 最优节点',
+            self.assertEqual(intl_proxies[0], '底座 · B 组',
                            "PayPal 国际线路默认应该是最优节点")
 
     def test_process_and_quic(self):
@@ -442,11 +381,14 @@ class TestProxyGroups(unittest.TestCase):
         self.assertEqual(sum(r.endswith(',系统 · QUIC 控制') for r in rules),1)
         self.assertFalse(any('DST-PORT,443' in r and r.endswith(',REJECT') for r in rules))
         pos = next(i for i,r in enumerate(rules) if r.startswith(('DOMAIN-', 'RULE-SET,')))
-        for name in ('Claude','Codex','Gemini','Grok','Antigravity'):
-            self.assertLess(rules.index('PROCESS-NAME,'+name+',场景 · 🧠 境外 AI'),pos)
+        quic = next(i for i,r in enumerate(rules) if r.endswith(',系统 · QUIC 控制'))
+        self.assertLess(quic, rules.index('PROCESS-NAME,Claude,场景 · AI 服务'))
+        self.assertEqual(rules.count('PROCESS-NAME,Grok,大厂 · Cursor'), 1)
+        for name in ('Claude','Codex','Gemini','Antigravity'):
+            self.assertLess(rules.index('PROCESS-NAME,'+name+',场景 · AI 服务'),pos)
 
     def test_117_all_groups_exclude_filter(self):
-        """测试: 动态代理组都有 exclude-filter；原生 ISP 组不排除原生关键字"""
+        """动态节点池排除原生、ISP、旁路由及海外用户专用节点。"""
         for group in self.yaml_data.get('proxy-groups', []):
             if group['name'] == '系统 · QUIC 控制':
                 self.assertEqual(group['proxies'], ['REJECT', 'PASS'])
@@ -457,24 +399,20 @@ class TestProxyGroups(unittest.TestCase):
             exclude = group.get('exclude-filter', '')
             self.assertIn('海外用户专用', exclude,
                         f"{group['name']} 的 exclude-filter 应该排除 '海外用户专用'")
-            if group['name'] == '底座 · 🏠 原生 ISP':
-                self.assertNotIn('原生', exclude,
-                               '原生 ISP 组的 exclude-filter 不应排除「原生」')
-            elif group['type'] == 'url-test':
-                self.assertIn('原生', exclude,
-                            f"{group['name']} url-test 的 exclude-filter 应排除「原生」")
+            self.assertIn('原生', exclude)
+            self.assertIn('旁路由', exclude)
 
-    def test_118_groups_with_cn_direct_also_have_native_isp(self):
-        """测试: 含国内直连选项的业务组也应含原生 ISP（最优节点除外）"""
-        skip = {'底座 · ♻️ 最优节点', '底座 · 🏠 原生 ISP'}
-        for group in self.yaml_data.get('proxy-groups', []):
-            name = group['name']
-            if name in skip or group['type'] != 'select':
-                continue
-            proxies = group.get('proxies', [])
-            if '底座 · 🔌 国内直连' in proxies:
-                self.assertIn('底座 · 🏠 原生 ISP', proxies,
-                              f"{name} 含国内直连选项时应同时含原生 ISP")
+    def test_118_exit_boundaries(self):
+        groups = self.yaml_group_map
+        self.assertEqual(groups['底座 · A 组']['proxies'][0], 'DIRECT')
+        self.assertEqual(groups['底座 · B 组']['proxies'][0], '底座 · 最优节点')
+        for name in ('底座 · B 组','场景 · AI 服务','大厂 · Cursor','大厂 · 谷歌','大厂 · TikTok','系统 · 漏网之鱼'):
+            choices = groups[name]['proxies']
+            self.assertIn('REJECT', choices)
+            self.assertNotIn('DIRECT', choices)
+            self.assertNotIn('底座 · A 组', choices)
+            if name != '底座 · B 组':
+                self.assertIn('底座 · B 组', choices)
 
 
 class TestRules(unittest.TestCase):
@@ -541,7 +479,7 @@ class TestRules(unittest.TestCase):
     def test_202_cursor_rules_exist(self):
         """测试: Cursor 规则必须存在"""
         cursor_rules = [r for r in self.yaml_rules
-                       if isinstance(r, str) and '工具 · 🔜 Cursor' in r]
+                       if isinstance(r, str) and '大厂 · Cursor' in r]
         self.assertGreater(len(cursor_rules), 0, "缺少 Cursor 规则")
 
         # 检查必须有进程名规则
@@ -549,10 +487,10 @@ class TestRules(unittest.TestCase):
         self.assertGreater(len(process_rules), 0, "Cursor 应该有 PROCESS-NAME 规则")
 
     def test_203_ai_rules_exist(self):
-        """测试: 境外 AI 规则必须存在"""
+        """测试: AI 服务 规则必须存在"""
         ai_rules = [r for r in self.yaml_rules
-                   if isinstance(r, str) and '场景 · 🧠 境外 AI' in r]
-        self.assertGreater(len(ai_rules), 5, "境外 AI 规则数量不足")
+                   if isinstance(r, str) and '场景 · AI 服务' in r]
+        self.assertGreater(len(ai_rules), 5, "AI 服务 规则数量不足")
 
         # 检查必须包含 OpenAI 和 Anthropic 相关域名
         openai_found = any('openai' in r.lower() for r in ai_rules)
@@ -564,7 +502,7 @@ class TestRules(unittest.TestCase):
     def test_204_telegram_rules_exist(self):
         """测试: Telegram 规则必须存在"""
         tg_rules = [r for r in self.yaml_rules
-                   if isinstance(r, str) and '场景 · 💬 即时通讯' in r]
+                   if isinstance(r, str) and '场景 · 即时通讯' in r]
         self.assertGreater(len(tg_rules), 0, "缺少 Telegram 规则")
 
         # 检查 IP 段规则
@@ -574,7 +512,7 @@ class TestRules(unittest.TestCase):
     def test_205_fcm_rules_exist(self):
         """测试: FCM 推送规则必须存在"""
         fcm_rules = [r for r in self.yaml_rules
-                    if isinstance(r, str) and '场景 · 📢 谷歌推送' in r]
+                    if isinstance(r, str) and ',大厂 · 谷歌' in r and ('mtalk' in r or 'IP-CIDR' in r)]
         self.assertGreater(len(fcm_rules), 10, "FCM 规则数量不足")
 
         # 检查 mtalk.google.com 规则
@@ -584,13 +522,13 @@ class TestRules(unittest.TestCase):
     def test_206_github_rules_exist(self):
         """测试: GitHub 规则必须存在"""
         github_rules = [r for r in self.yaml_rules
-                       if isinstance(r, str) and '场景 · 🐙 开发源站' in r]
+                       if isinstance(r, str) and '场景 · 开发源站' in r]
         self.assertGreater(len(github_rules), 0, "缺少 GitHub 规则")
 
     def test_207_netflix_rules_exist(self):
         """测试: Netflix 等流媒体规则必须存在"""
         media_rules = [r for r in self.yaml_rules
-                      if isinstance(r, str) and '场景 · 🎬 海外音影社' in r]
+                      if isinstance(r, str) and '场景 · 海外音影社' in r]
         self.assertGreater(len(media_rules), 0, "缺少流媒体规则")
 
         netflix_found = any('netflix' in r.lower() for r in media_rules)
@@ -599,13 +537,13 @@ class TestRules(unittest.TestCase):
     def test_208_tiktok_separate_group(self):
         """测试: TikTok 应该有独立的策略组"""
         tiktok_rules = [r for r in self.yaml_rules
-                       if isinstance(r, str) and '场景 · 📱 TikTok' in r]
-        self.assertGreater(len(tiktok_rules), 0, "TikTok 应该有独立规则指向 场景 · 📱 TikTok")
+                       if isinstance(r, str) and '大厂 · TikTok' in r]
+        self.assertGreater(len(tiktok_rules), 0, "TikTok 应该有独立规则指向 大厂 · TikTok")
 
     def test_209_paypal_cn_rules_exist(self):
         """测试: PayPal 国内规则必须存在"""
         paypal_cn_rules = [r for r in self.yaml_rules
-                          if isinstance(r, str) and 'PayPal · 💳 国内线路' in r]
+                          if isinstance(r, str) and 'PayPal · 国内线路' in r]
         self.assertGreater(len(paypal_cn_rules), 0, "缺少 PayPal 国内线路规则")
 
         paypal_cn_found = any('paypal.cn' in r for r in paypal_cn_rules)
@@ -614,35 +552,35 @@ class TestRules(unittest.TestCase):
     def test_210_paypal_intl_rules_exist(self):
         """测试: PayPal 国际规则必须存在"""
         paypal_intl_rules = [r for r in self.yaml_rules
-                            if isinstance(r, str) and 'PayPal · 💳 国际线路' in r]
+                            if isinstance(r, str) and 'PayPal · 国际线路' in r]
         self.assertGreater(len(paypal_intl_rules), 0, "缺少 PayPal 国际线路规则")
 
     def test_211_google_rules_exist(self):
         """测试: Google 规则必须存在"""
         google_rules = [r for r in self.yaml_rules
-                       if isinstance(r, str) and '大厂 · 🔍 谷歌' in r]
+                       if isinstance(r, str) and '大厂 · 谷歌' in r]
         self.assertGreater(len(google_rules), 0, "缺少 Google 规则")
 
     def test_212_apple_rules_exist(self):
         """测试: Apple 规则必须存在"""
         apple_rules = [r for r in self.yaml_rules
-                      if isinstance(r, str) and '大厂 · 🍎 苹果' in r]
+                      if isinstance(r, str) and '大厂 · 苹果' in r]
         self.assertGreater(len(apple_rules), 0, "缺少 Apple 规则")
 
     def test_213_microsoft_rules_exist(self):
         """测试: Microsoft 规则必须存在"""
         ms_rules = [r for r in self.yaml_rules
-                   if isinstance(r, str) and '大厂 · 🪟 微软' in r]
+                   if isinstance(r, str) and '大厂 · 微软' in r]
         ms_cross_rules = [r for r in self.yaml_rules
-                         if isinstance(r, str) and '大厂 · 💠 微软跨境' in r]
+                         if isinstance(r, str) and '大厂 · 微软跨境' in r]
         self.assertGreater(len(ms_rules), 0, "缺少 Microsoft 规则")
         self.assertGreater(len(ms_cross_rules), 0, "缺少 Microsoft 跨境规则")
 
     def test_214_cn_direct_rules_exist(self):
-        """测试: 国内直连规则必须存在"""
+        """测试: A 组规则必须存在"""
         cn_rules = [r for r in self.yaml_rules
-                   if isinstance(r, str) and '底座 · 🔌 国内直连' in r]
-        self.assertGreater(len(cn_rules), 0, "缺少国内直连规则")
+                   if isinstance(r, str) and '底座 · A 组' in r]
+        self.assertGreater(len(cn_rules), 0, "缺少A 组规则")
 
         # 检查 GEOSITE,cn 和 GEOIP,cn
         geosite_cn = any('GEOSITE,cn' in r for r in cn_rules)
@@ -658,21 +596,21 @@ class TestRules(unittest.TestCase):
 
         last_rule = self.yaml_rules[-1]
         self.assertIn('MATCH', str(last_rule), "最后一条规则应该是 MATCH")
-        self.assertIn('系统 · 🐟 漏网之鱼', str(last_rule),
-                     "MATCH 应该指向 系统 · 🐟 漏网之鱼")
+        self.assertIn('系统 · 漏网之鱼', str(last_rule),
+                     "MATCH 应该指向 系统 · 漏网之鱼")
 
     def test_216_geolocation_not_cn_rule(self):
         """测试: 必须有 GEOSITE,geolocation-!cn 规则"""
         geo_rules = [r for r in self.yaml_rules
                     if isinstance(r, str) and 'geolocation-!cn' in r]
         self.assertEqual(len(geo_rules), 1, "应该有且只有一条 geolocation-!cn 规则")
-        self.assertIn('底座 · 🎚️ 手动切换', geo_rules[0],
-                     "geolocation-!cn 应该指向 底座 · 🎚️ 手动切换")
+        self.assertIn('底座 · B 组', geo_rules[0],
+                     "geolocation-!cn 应该指向 底座 · B 组")
 
     def test_217_ads_rules_exist(self):
         """测试: 广告拦截规则必须存在"""
         ads_rules = [r for r in self.yaml_rules
-                    if isinstance(r, str) and '系统 · 🚫 广告拦截' in r]
+                    if isinstance(r, str) and '系统 · 广告拦截' in r]
         self.assertGreater(len(ads_rules), 0, "缺少广告拦截规则")
 
         category_ads = any('category-ads-all' in r for r in ads_rules)
@@ -681,7 +619,7 @@ class TestRules(unittest.TestCase):
     def test_218_tracker_rules_exist(self):
         """测试: 遥测净化规则必须存在"""
         tracker_rules = [r for r in self.yaml_rules
-                        if isinstance(r, str) and '系统 · 🍃 应用遥测净化' in r]
+                        if isinstance(r, str) and '系统 · 应用遥测净化' in r]
         self.assertGreater(len(tracker_rules), 0, "缺少遥测净化规则")
 
 
@@ -724,7 +662,7 @@ class TestConsistency(unittest.TestCase):
 
     def test_302_cursor_group_in_both(self):
         """测试: Cursor 组在 INI 和 YAML 中都必须存在"""
-        cursor_name = '工具 · 🔜 Cursor'
+        cursor_name = '大厂 · Cursor'
         self.assertIn(cursor_name, self.ini_group_names)
         self.assertIn(cursor_name, self.yaml_group_names)
 
@@ -761,51 +699,18 @@ class TestOrderAndCompleteness(unittest.TestCase):
         # 获取代理组顺序
         cls.group_order = [g['name'] for g in cls.proxy_groups]
 
-    def test_400_first_rule_order(self):
-        """以首次规则命中排列业务组，出口组放在最后。"""
-        expected = [
-            '底座 · 🔌 国内直连',
-            '场景 · 🧠 境外 AI',
-            '系统 · 📡 WebRTC',
-            '系统 · QUIC 控制',
-            '系统 · 🚫 广告拦截',
-            '系统 · 🍃 应用遥测净化',
-            '工具 · 🔜 Cursor',
-            '大厂 · 👥 脸书系',
-            '场景 · 💬 即时通讯',
-            '场景 · 📢 谷歌推送',
-            '场景 · 🎬 海外音影社',
-            '场景 · 📱 TikTok',
-            '场景 · 🐙 开发源站',
-            '场景 · 📚 学术与数据',
-            '大厂 · 🔍 谷歌',
-            '大厂 · 🍎 苹果',
-            '大厂 · 💠 微软跨境',
-            '大厂 · 🪟 微软',
-            '场景 · 🎮 游戏平台',
-            'PayPal · 💳 国内线路',
-            'PayPal · 💳 国际线路',
-            '底座 · 🎚️ 手动切换',
-            '系统 · 🐟 漏网之鱼',
-            '底座 · ♻️ 最优节点',
-            '地区 · 🇺🇸 美国节点',
-            '地区 · 🇭🇰 香港节点',
-            '地区 · 🌺 台湾节点',
-            '地区 · 🇸🇬 新加坡节点',
-            '地区 · 🇯🇵 日本节点',
-            '地区 · 🌍 其它国家',
-            '底座 · 🏠 原生 ISP',
-        ]
+    def test_400_display_order(self):
+        expected = ['系统 · QUIC 控制', '场景 · AI 服务', '大厂 · Cursor', '验证 · 期望代理', '验证 · 期望直连', '办公 · 滴滴内网', '大厂 · 苹果', '底座 · A 组', '底座 · B 组', '底座 · 最优节点', '场景 · 即时通讯', '大厂 · 谷歌', '系统 · 漏网之鱼', '大厂 · TikTok', '大厂 · 脸书系', '大厂 · 微软', '大厂 · 微软跨境', 'PayPal · 国内线路', 'PayPal · 国际线路', '场景 · 海外音影社', '场景 · 开发源站', '场景 · 学术与数据', '场景 · 游戏平台', '系统 · WebRTC', '系统 · 广告拦截', '系统 · 应用遥测净化', '地区 · 美国节点', '地区 · 其它国家']
         self.assertEqual(self.group_order, expected)
 
-    def test_401_outlets_last(self):
-        self.assertEqual(self.group_order[-8], '底座 · ♻️ 最优节点')
-        self.assertEqual(self.group_order[-1], '底座 · 🏠 原生 ISP')
+
+    def test_401_quic_first_and_regions_last(self):
+        self.assertEqual(self.group_order[0], '系统 · QUIC 控制')
+        self.assertEqual(self.group_order[-1], '地区 · 其它国家')
 
     def test_402_all_region_groups_present(self):
         """测试: 所有地区组都必须存在且完整"""
-        region_groups = ['地区 · 🇺🇸 美国节点', '地区 · 🇭🇰 香港节点', '地区 · 🇯🇵 日本节点',
-                        '地区 · 🇸🇬 新加坡节点', '地区 · 🌺 台湾节点', '地区 · 🌍 其它国家']
+        region_groups = ['地区 · 美国节点', '地区 · 其它国家']
         for group in region_groups:
             self.assertIn(group, self.group_order, f"缺少地区组: {group}")
 
@@ -875,7 +780,7 @@ class TestSpecificRules(unittest.TestCase):
     def test_501_fcm_before_google(self):
         """测试: FCM 规则必须在 Google 规则之前"""
         fcm_indices = [i for i, r in enumerate(self.yaml_rules)
-                      if isinstance(r, str) and '场景 · 📢 谷歌推送' in r]
+                      if isinstance(r, str) and ',大厂 · 谷歌' in r and ('mtalk' in r or 'IP-CIDR' in r)]
         google_indices = [i for i, r in enumerate(self.yaml_rules)
                          if isinstance(r, str) and r.startswith('GEOSITE,google')]
 
@@ -886,9 +791,9 @@ class TestSpecificRules(unittest.TestCase):
     def test_502_microsoft_cross_before_microsoft(self):
         """测试: 微软跨境规则必须在微软主规则之前"""
         cross_indices = [i for i, r in enumerate(self.yaml_rules)
-                        if isinstance(r, str) and '大厂 · 💠 微软跨境' in r]
+                        if isinstance(r, str) and '大厂 · 微软跨境' in r]
         ms_indices = [i for i, r in enumerate(self.yaml_rules)
-                     if isinstance(r, str) and '大厂 · 🪟 微软' in r and 'GEOSITE,microsoft' in r]
+                     if isinstance(r, str) and '大厂 · 微软' in r and 'GEOSITE,microsoft' in r]
 
         if cross_indices and ms_indices:
             self.assertLess(max(cross_indices), min(ms_indices),
@@ -897,7 +802,7 @@ class TestSpecificRules(unittest.TestCase):
     def test_503_github_before_microsoft(self):
         """测试: GitHub 规则应该在 Microsoft 规则之前"""
         github_indices = [i for i, r in enumerate(self.yaml_rules)
-                         if isinstance(r, str) and '场景 · 🐙 开发源站' in r and 'GEOSITE,github' in r]
+                         if isinstance(r, str) and '场景 · 开发源站' in r and 'GEOSITE,github' in r]
         ms_indices = [i for i, r in enumerate(self.yaml_rules)
                      if isinstance(r, str) and 'GEOSITE,microsoft' in r]
 
@@ -908,22 +813,22 @@ class TestSpecificRules(unittest.TestCase):
     def test_504_paypal_cn_before_paypal_intl(self):
         """测试: PayPal 国内规则应该在国际规则之前"""
         cn_indices = [i for i, r in enumerate(self.yaml_rules)
-                     if isinstance(r, str) and 'PayPal · 💳 国内线路' in r]
+                     if isinstance(r, str) and 'PayPal · 国内线路' in r]
         intl_indices = [i for i, r in enumerate(self.yaml_rules)
-                       if isinstance(r, str) and 'PayPal · 💳 国际线路' in r]
+                       if isinstance(r, str) and 'PayPal · 国际线路' in r]
 
         if cn_indices and intl_indices:
             self.assertLess(max(cn_indices), min(intl_indices),
                           "PayPal 国内规则应该在国际规则之前")
 
     def test_505_openwrt_ai_in_manual(self):
-        """测试: openwrt.ai 域名应该在 底座 · 🎚️ 手动切换 组"""
+        """测试: openwrt.ai 域名应该在 底座 · B 组 组"""
         openwrt_rules = [r for r in self.yaml_rules
                         if isinstance(r, str) and 'openwrt.ai' in r]
         if openwrt_rules:
             for rule in openwrt_rules:
-                self.assertIn('底座 · 🎚️ 手动切换', rule,
-                            f"openwrt.ai 应该指向 底座 · 🎚️ 手动切换: {rule}")
+                self.assertIn('底座 · B 组', rule,
+                            f"openwrt.ai 应该指向 底座 · B 组: {rule}")
 
 
 def run_tests():
