@@ -238,7 +238,7 @@ class TestProxyGroups(unittest.TestCase):
         self.assertNotIn('底座 · 原生 ISP', self.yaml_group_map)
         for group in self.yaml_group_map.values():
             if group.get('include-all-proxies'):
-                self.assertIn('旁路由', group['exclude-filter'])
+                self.assertIn('国内 · 南方中转', group['exclude-filter'])
                 self.assertIn('原生', group['exclude-filter'])
 
 
@@ -381,7 +381,7 @@ class TestProxyGroups(unittest.TestCase):
             self.assertLess(rules.index('PROCESS-NAME,'+name+',场景 · AI 服务'),pos)
 
     def test_117_all_groups_exclude_filter(self):
-        """动态节点池排除原生、ISP、旁路由及海外用户专用节点。"""
+        """动态节点池排除原生、ISP、国内 · 南方中转及海外用户专用节点。"""
         for group in self.yaml_data.get('proxy-groups', []):
             if group['name'] == '系统 · QUIC 控制':
                 self.assertEqual(group['proxies'], ['REJECT', 'PASS'])
@@ -393,7 +393,7 @@ class TestProxyGroups(unittest.TestCase):
             self.assertIn('海外用户专用', exclude,
                         f"{group['name']} 的 exclude-filter 应该排除 '海外用户专用'")
             self.assertIn('原生', exclude)
-            self.assertIn('旁路由', exclude)
+            self.assertIn('国内 · 南方中转', exclude)
 
     def test_118_exit_boundaries(self):
         groups = self.yaml_group_map

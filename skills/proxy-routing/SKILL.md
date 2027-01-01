@@ -12,7 +12,7 @@ description: 在本仓库维护 Mihomo 分流规则，生成公开 INI、检查�
 
 2. 运行 bash verge/derive/scripts/compose-ini.sh -o verge/template/config-template.ini，再执行 python3 tools/public.py test 和 python3 tools/public.py index。隔离构建只用 python3 tools/public.py build。history 命令只读扫描本地已有历史，发现线索不要打印原文、改写历史或把秘密写进测试。
 3. 在没有私人文件的干净副本运行 bash verge/derive/scripts/render-local.sh。用自己控制的转换服务选取已发布的公开模板，输入节点订阅，选择 Clash，生成链接。链接本身可包含凭据。切勿用公开短链或上传功能处理私有数据。
-4. 在 Subweb 选择详尽版或精简版。SubConverter 用同一份模板生成配置。精简版增加旁路由节点，两个出口默认选择旁路由。详尽版 国内出口默认直连，代理出口默认最优节点。先用 mihomo -t -f 文件校验，再以规则模式导入，保留上版。
+4. 在 Subweb 选择详尽版或精简版。SubConverter 用同一份模板生成配置。精简版增加国内 · 南方中转节点，两个出口默认选择国内 · 南方中转。详尽版 国内出口默认直连，代理出口默认最优节点。先用 mihomo -t -f 文件校验，再以规则模式导入，保留上版。
 5. QUIC 组仅控制未列入 cn 的 UDP 443。REJECT 可促使支持回退的应用重试 TCP，PASS 继续匹配。先核对客户端额外阻断和家庭端第二次判断。测试包含 AI 进程、普通浏览器、局域网、空组及家庭故障。对照新连接，失败恢复上版。
 
 家庭日用版和出门在外强化版共用 parts/icons.json 和 20-routing.ini 的展示顺序。运行 python3 tools/group_icons.py 生成转换器的 group_icons.inc。保留已有组标识与手选值。家庭版按首次命中排列，出口组置后。强化版将 QUIC 和最优节点提到系统其余流量之前，其他公共组按原顺序排列。不得为每个客户端复制图标表。两版共同发布和验收，逐组比较图标、依赖顺序和规则引用。
