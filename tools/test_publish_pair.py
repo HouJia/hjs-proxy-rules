@@ -23,7 +23,7 @@ class PublishTests(unittest.TestCase):
             with patch.object(pair, 'ROOT', root), patch('public.ROOT', root):
                 data = pair.render()
         self.assertEqual(set(data), {'houjia.local-template.ini','houjia.local-template.yaml'})
-        self.assertIn('https://quicwg.org/favicon.ico',data['houjia.local-template.yaml']['content'])
+        self.assertIn('https://www.apple.com/apple-touch-icon.png',data['houjia.local-template.yaml']['content'])
         self.assertNotIn('private-canary' , str(data))
         with patch.dict(pair.os.environ, CONFIG_PAIR_GIST_ID='0'*32), patch.object(pair.subprocess,'run') as mock:
             mock.return_value.returncode = 0

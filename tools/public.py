@@ -50,7 +50,7 @@ def build():
             dst.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(f,dst)
         out=subprocess.check_output(['bash',str(base/'scripts/compose-ini.sh')],cwd=tmp,env={'PATH':'/usr/bin:/bin','HOME':tmp})
-        if scan(out) or out.count(b'[]FINAL')!=1 or b'[]REJECT`[]PASS' not in out:
+        if scan(out) or out.count(b'[]FINAL')!=1 or out.count(b'ruleset=REJECT,[]AND,((NETWORK,udp),(DST-PORT,443)')!=1 or b'[]REJECT`[]PASS' in out:
             raise ValueError('公开模板未通过验证')
         return out
 

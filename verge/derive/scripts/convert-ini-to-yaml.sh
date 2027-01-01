@@ -48,7 +48,7 @@ proxy_group_exclude_filter() {
     echo "(?i)海外用户专用"
     ;;
   *)
-    echo "(?i)(海外用户专用|原生|isp)"
+    echo "(?i)(海外用户专用|原生|isp|国内金域)"
     ;;
   esac
 }

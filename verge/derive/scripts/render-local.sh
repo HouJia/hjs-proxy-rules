@@ -158,7 +158,7 @@ done <"${TEMPLATE}" >"${tmp_ini}"
 
   # 按组名输出 Mihomo exclude-filter（与 derive/parts/20-routing.ini 策略组定义配合）
   proxy_group_exclude_filter() {
-    echo "(?i)(海外用户专用|原生|isp|国内 · 南方中转)"
+    echo "(?i)(海外用户专用|原生|isp|国内金域)"
   }
   # 生成 proxy-groups
   echo "proxy-groups:"

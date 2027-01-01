@@ -185,17 +185,17 @@ class TestProxyGroups(unittest.TestCase):
         cls.yaml_group_map = {g['name']: g for g in cls.yaml_data.get('proxy-groups', [])}
 
     def test_100_base_groups_exist(self):
-        for name in ['底座 · 国内出口', '底座 · 代理出口', '底座 · 最优节点']:
+        for name in ['底座 · 国内直连', '底座 · 海外代理', '底座 · 自动最优']:
             self.assertIn(name, self.yaml_group_map)
 
 
     def test_101_business_groups_exist(self):
-        for name in ['场景 · AI 服务', '场景 · 即时通讯', '场景 · 学术与数据', '场景 · 开发源站', '场景 · 海外音影社', '场景 · 游戏平台', '验证 · 期望直连', '验证 · 期望代理', '办公 · 滴滴内网']:
+        for name in ['场景 · AI 服务', '场景 · 即时通讯', '场景 · 学术与数据', '场景 · 开发源站', '验证 · 期望直连', '验证 · 期望代理', '办公 · 滴滴内网']:
             self.assertIn(name, self.yaml_group_map)
 
 
     def test_102_big_tech_groups_exist(self):
-        for name in ['大厂 · Cursor', '大厂 · TikTok', '大厂 · 苹果', '大厂 · 谷歌', '大厂 · 微软', '大厂 · 微软跨境', '大厂 · 脸书系']:
+        for name in ['大厂 · Cursor', '大厂 · TikTok', '大厂 · Apple', '大厂 · Google']:
             self.assertIn(name, self.yaml_group_map)
 
 
@@ -203,6 +203,7 @@ class TestProxyGroups(unittest.TestCase):
         """测试: 系统策略组必须存在"""
         system_groups = [
             '系统 · 广告拦截',
+            '系统 · 拦截',
             '系统 · 应用遥测净化',
             '系统 · 漏网之鱼',
         ]
@@ -216,8 +217,8 @@ class TestProxyGroups(unittest.TestCase):
 
 
     def test_105_auto_best_group_type(self):
-        """测试: 底座 · 最优节点 必须是 url-test 类型"""
-        group = self.yaml_group_map.get('底座 · 最优节点')
+        """测试: 底座 · 自动最优 必须是 url-test 类型"""
+        group = self.yaml_group_map.get('底座 · 自动最优')
         self.assertIsNotNone(group)
         self.assertEqual(group['type'], 'url-test')
         self.assertIn('url', group)
@@ -225,8 +226,8 @@ class TestProxyGroups(unittest.TestCase):
         self.assertIn('tolerance', group)
 
     def test_105b_auto_best_excludes_native_isp(self):
-        """测试: 底座 · 最优节点 应排除原生/ISP 节点（filter 或 exclude-filter）"""
-        group = self.yaml_group_map.get('底座 · 最优节点')
+        """测试: 底座 · 自动最优 应排除原生/ISP 节点（filter 或 exclude-filter）"""
+        group = self.yaml_group_map.get('底座 · 自动最优')
         self.assertIsNotNone(group)
         exclude = group.get('exclude-filter', '')
         filter_pattern = group.get('filter', '')
@@ -238,7 +239,7 @@ class TestProxyGroups(unittest.TestCase):
         self.assertNotIn('底座 · 原生 ISP', self.yaml_group_map)
         for group in self.yaml_group_map.values():
             if group.get('include-all-proxies'):
-                self.assertIn('国内 · 南方中转', group['exclude-filter'])
+                self.assertIn('国内金域', group['exclude-filter'])
                 self.assertIn('原生', group['exclude-filter'])
 
 
@@ -294,42 +295,34 @@ class TestProxyGroups(unittest.TestCase):
                             f"{group['name']} 是 select 类型但缺少 proxies 或 filter 节点池")
 
     def test_109_proxy_exit_default(self):
-        """测试: 底座 · 代理出口 的选项顺序检查"""
-        group = self.yaml_group_map.get('底座 · 代理出口')
+        """测试: 底座 · 海外代理 的选项顺序检查"""
+        group = self.yaml_group_map.get('底座 · 海外代理')
         self.assertIsNotNone(group)
         proxies = group.get('proxies', [])
 
-        # 检查第一个选项应该是 底座 · 最优节点
+        # 检查第一个选项应该是 底座 · 自动最优
         if len(proxies) > 0:
-            self.assertEqual(proxies[0], '底座 · 最优节点',
-                           "底座 · 代理出口 的第一个选项应该是 底座 · 最优节点")
+            self.assertEqual(proxies[0], '底座 · 自动最优',
+                           "底座 · 海外代理 的第一个选项应该是 底座 · 自动最优")
 
     def test_110_ai_default_preference(self):
-        self.assertEqual(self.yaml_group_map['场景 · AI 服务']['proxies'][0], '底座 · 代理出口')
-
+        self.assertEqual(self.yaml_group_map['场景 · AI 服务']['proxies'],
+                         ['地区 · 美国节点', '地区 · 其它国家', 'REJECT'])
 
     def test_111_tiktok_default_preference(self):
-        """测试: 大厂 · TikTok 默认优先美国节点"""
-        group = self.yaml_group_map.get('大厂 · TikTok')
-        self.assertIsNotNone(group)
-        proxies = group.get('proxies', [])
-
-        if len(proxies) > 0:
-            self.assertEqual(proxies[0], '地区 · 美国节点',
-                           "大厂 · TikTok 的第一个选项应该是 地区 · 美国节点")
+        self.assertEqual(self.yaml_group_map['大厂 · TikTok']['proxies'][0], '底座 · 海外代理')
 
     def test_112_google_group_default_preference(self):
-        proxies = self.yaml_group_map['大厂 · 谷歌']['proxies']
-        self.assertEqual(proxies[0], '地区 · 美国节点')
-        self.assertIn('底座 · 代理出口', proxies)
+        proxies = self.yaml_group_map['大厂 · Google']['proxies']
+        self.assertEqual(proxies[0], '底座 · 海外代理')
+        self.assertIn('地区 · 美国节点', proxies)
 
     def test_113_apple_microsoft_default_direct(self):
-        for name in ('大厂 · 苹果', '办公 · 滴滴内网', '验证 · 期望直连'):
-            proxies = self.yaml_group_map[name]['proxies']
-            self.assertEqual(proxies[0], 'DIRECT')
-            self.assertIn('底座 · 国内出口', proxies)
-        self.assertEqual(self.yaml_group_map['大厂 · 微软']['proxies'][0], '底座 · 国内出口')
-        self.assertEqual(self.yaml_data['rules'].count('GEOSITE,tencent,底座 · 国内出口'), 1)
+        self.assertEqual(self.yaml_group_map['大厂 · Apple']['proxies'][0], '底座 · 国内直连')
+        for name in ('办公 · 滴滴内网', '验证 · 期望直连'):
+            self.assertEqual(self.yaml_group_map[name]['proxies'][0], 'DIRECT')
+        self.assertIn('GEOSITE,microsoft,底座 · 国内直连', self.yaml_data['rules'])
+        self.assertEqual(self.yaml_data['rules'].count('GEOSITE,tencent,底座 · 国内直连'), 1)
         self.assertNotIn('GEOSITE,tencent,DIRECT', self.yaml_data['rules'])
 
     def test_114_ad_block_first_option_reject(self):
@@ -344,72 +337,50 @@ class TestProxyGroups(unittest.TestCase):
 
     def test_115_final_group_options(self):
         options = self.yaml_group_map['系统 · 漏网之鱼']['proxies']
-        self.assertEqual(options[0], '底座 · 代理出口')
+        self.assertEqual(options[0], '底座 · 海外代理')
         self.assertIn('REJECT', options)
         self.assertNotIn('DIRECT', options)
 
 
     def test_116_paypal_groups_order(self):
-        """测试: PayPal 分组默认选项检查"""
-        # 国内线路默认直连
-        cn_group = self.yaml_group_map.get('PayPal · 国内线路')
-        self.assertIsNotNone(cn_group)
-        cn_proxies = cn_group.get('proxies', [])
-        if len(cn_proxies) > 0:
-            self.assertEqual(cn_proxies[0], '底座 · 国内出口',
-                           "PayPal 国内线路默认应该是直连")
-
-        # 国际线路默认最优节点
-        intl_group = self.yaml_group_map.get('PayPal · 国际线路')
-        self.assertIsNotNone(intl_group)
-        intl_proxies = intl_group.get('proxies', [])
-        if len(intl_proxies) > 0:
-            self.assertEqual(intl_proxies[0], '底座 · 代理出口',
-                           "PayPal 国际线路默认应该是最优节点")
+        rules = self.yaml_data['rules']
+        self.assertLess(rules.index('DOMAIN-SUFFIX,paypal.cn,底座 · 国内直连'),
+                        rules.index('GEOSITE,paypal,底座 · 海外代理'))
 
     def test_process_and_quic(self):
         rules = self.yaml_data['rules']
         self.assertEqual(sum(r.startswith('MATCH,') for r in rules),1)
         self.assertTrue(rules[-1].startswith('MATCH,'))
-        self.assertEqual(sum(r.endswith(',系统 · QUIC 控制') for r in rules),1)
-        self.assertFalse(any('DST-PORT,443' in r and r.endswith(',REJECT') for r in rules))
+        self.assertEqual(sum('DST-PORT,443' in r and r.endswith(',REJECT') for r in rules),1)
+        self.assertNotIn('系统 · QUIC 控制', self.yaml_group_map)
+        for port in (3478, 5349, 19302):
+            self.assertEqual(rules.count(f'AND,((NETWORK,udp),(DST-PORT,{port})),系统 · WebRTC'), 1)
         pos = next(i for i,r in enumerate(rules) if r.startswith(('DOMAIN-', 'RULE-SET,')))
-        quic = next(i for i,r in enumerate(rules) if r.endswith(',系统 · QUIC 控制'))
+        quic = next(i for i,r in enumerate(rules) if 'DST-PORT,443' in r and r.endswith(',REJECT'))
         self.assertLess(quic, rules.index('PROCESS-NAME,Claude,场景 · AI 服务'))
         self.assertEqual(rules.count('PROCESS-NAME,Grok,大厂 · Cursor'), 1)
         for name in ('Claude','Codex','Gemini','Antigravity'):
             self.assertLess(rules.index('PROCESS-NAME,'+name+',场景 · AI 服务'),pos)
 
     def test_117_all_groups_exclude_filter(self):
-        """动态节点池排除原生、ISP、国内 · 南方中转及海外用户专用节点。"""
-        for group in self.yaml_data.get('proxy-groups', []):
-            if group['name'] == '系统 · QUIC 控制':
-                self.assertEqual(group['proxies'], ['REJECT', 'PASS'])
-                self.assertFalse(group.get('include-all-proxies'))
+        for group in self.yaml_data['proxy-groups']:
+            if not group.get('include-all-proxies'):
                 continue
-            self.assertIn('exclude-filter', group,
-                        f"{group['name']} 缺少 exclude-filter")
-            exclude = group.get('exclude-filter', '')
-            self.assertIn('海外用户专用', exclude,
-                        f"{group['name']} 的 exclude-filter 应该排除 '海外用户专用'")
-            self.assertIn('原生', exclude)
-            self.assertIn('国内 · 南方中转', exclude)
+            for excluded in ('海外用户专用', '原生', '国内金域'):
+                self.assertIn(excluded, group['exclude-filter'])
 
     def test_118_exit_boundaries(self):
         groups = self.yaml_group_map
-        self.assertEqual(groups['底座 · 国内出口']['proxies'][0], 'DIRECT')
-        self.assertEqual(groups['底座 · 代理出口']['proxies'][0], '底座 · 最优节点')
-        for name in ('底座 · 代理出口','场景 · AI 服务','大厂 · Cursor','大厂 · 谷歌','大厂 · TikTok','系统 · 漏网之鱼'):
-            choices = groups[name]['proxies']
-            self.assertIn('REJECT', choices)
-            if name == '大厂 · Cursor':
-                self.assertEqual(choices[0], '底座 · 代理出口')
-                self.assertIn('DIRECT', choices)
-            else:
-                self.assertNotIn('DIRECT', choices)
-            self.assertNotIn('底座 · 国内出口', choices)
-            if name != '底座 · 代理出口':
-                self.assertIn('底座 · 代理出口', choices)
+        self.assertEqual(groups['底座 · 国内直连']['proxies'], ['DIRECT', '底座 · 自动最优', 'REJECT'])
+        self.assertEqual(groups['底座 · 海外代理']['proxies'], ['底座 · 自动最优', 'DIRECT', 'REJECT'])
+        self.assertEqual(groups['验证 · 期望代理']['proxies'][0], '底座 · 自动最优')
+        self.assertEqual(groups['GLOBAL']['proxies'], ['底座 · 自动最优', '地区 · 美国节点', '地区 · 其它国家', 'REJECT'])
+        self.assertEqual(groups['大厂 · Cursor']['proxies'][1], '底座 · 国内直连')
+        for name in ('场景 · AI 服务', '大厂 · Cursor', '大厂 · Google', '大厂 · TikTok', '系统 · 漏网之鱼'):
+            self.assertNotIn('DIRECT', groups[name]['proxies'])
+            self.assertEqual(groups[name]['proxies'][-1], 'REJECT')
+        for name in ('系统 · 广告拦截', '系统 · WebRTC', '系统 · 应用遥测净化'):
+            self.assertEqual(groups[name]['proxies'], ['REJECT', '底座 · 国内直连', '底座 · 海外代理'])
 
 
 class TestRules(unittest.TestCase):
@@ -518,12 +489,12 @@ class TestRules(unittest.TestCase):
     def test_service_rules_precede_parent_categories(self):
         rules = self.yaml_rules
         for specific, general in (
-            ('GEOSITE,whatsapp,场景 · 即时通讯', 'GEOSITE,meta,大厂 · 脸书系'),
-            ('GEOSITE,xbox,场景 · 游戏平台', 'GEOSITE,microsoft,大厂 · 微软'),
-            ('GEOSITE,xai,大厂 · Cursor', 'GEOSITE,twitter,场景 · 海外音影社'),
+            ('GEOSITE,whatsapp,场景 · 即时通讯', 'GEOSITE,meta,底座 · 海外代理'),
+            ('GEOSITE,xbox,底座 · 海外代理', 'GEOSITE,microsoft,底座 · 国内直连'),
+            ('GEOSITE,xai,大厂 · Cursor', 'GEOSITE,twitter,底座 · 海外代理'),
             ('GEOSITE,github-copilot,场景 · AI 服务', 'GEOSITE,github,场景 · 开发源站'),
-            ('GEOSITE,google-gemini,场景 · AI 服务', 'GEOSITE,google,大厂 · 谷歌'),
-            ('GEOSITE,golang,场景 · 开发源站', 'GEOSITE,google,大厂 · 谷歌'),
+            ('GEOSITE,google-gemini,场景 · AI 服务', 'GEOSITE,google,大厂 · Google'),
+            ('GEOSITE,golang,场景 · 开发源站', 'GEOSITE,google,大厂 · Google'),
         ):
             self.assertEqual(rules.count(specific), 1)
             self.assertLess(rules.index(specific), rules.index(general))
@@ -536,12 +507,12 @@ class TestRules(unittest.TestCase):
             self.assertNotIn(f'DOMAIN-SUFFIX,{domain},大厂 · Cursor', rules)
         self.assertIn('GEOSITE,telegram,场景 · 即时通讯', rules)
         self.assertIn('GEOSITE,discord,场景 · 即时通讯', rules)
-        self.assertNotIn('GEOSITE,discord,场景 · 海外音影社', rules)
+        self.assertNotIn('GEOSITE,discord,底座 · 海外代理', rules)
 
     def test_205_fcm_rules_exist(self):
         """测试: FCM 推送规则必须存在"""
         fcm_rules = [r for r in self.yaml_rules
-                    if isinstance(r, str) and ',大厂 · 谷歌' in r and ('mtalk' in r or 'IP-CIDR' in r)]
+                    if isinstance(r, str) and ',大厂 · Google' in r and ('mtalk' in r or 'IP-CIDR' in r)]
         self.assertGreater(len(fcm_rules), 10, "FCM 规则数量不足")
 
         # 检查 mtalk.google.com 规则
@@ -557,7 +528,7 @@ class TestRules(unittest.TestCase):
     def test_207_netflix_rules_exist(self):
         """测试: Netflix 等流媒体规则必须存在"""
         media_rules = [r for r in self.yaml_rules
-                      if isinstance(r, str) and '场景 · 海外音影社' in r]
+                      if isinstance(r, str) and r == 'GEOSITE,netflix,底座 · 海外代理']
         self.assertGreater(len(media_rules), 0, "缺少流媒体规则")
 
         netflix_found = any('netflix' in r.lower() for r in media_rules)
@@ -572,7 +543,7 @@ class TestRules(unittest.TestCase):
     def test_209_paypal_cn_rules_exist(self):
         """测试: PayPal 国内规则必须存在"""
         paypal_cn_rules = [r for r in self.yaml_rules
-                          if isinstance(r, str) and 'PayPal · 国内线路' in r]
+                          if isinstance(r, str) and '底座 · 国内直连' in r]
         self.assertGreater(len(paypal_cn_rules), 0, "缺少 PayPal 国内线路规则")
 
         paypal_cn_found = any('paypal.cn' in r for r in paypal_cn_rules)
@@ -581,34 +552,34 @@ class TestRules(unittest.TestCase):
     def test_210_paypal_intl_rules_exist(self):
         """测试: PayPal 国际规则必须存在"""
         paypal_intl_rules = [r for r in self.yaml_rules
-                            if isinstance(r, str) and 'PayPal · 国际线路' in r]
+                            if isinstance(r, str) and r == 'GEOSITE,paypal,底座 · 海外代理']
         self.assertGreater(len(paypal_intl_rules), 0, "缺少 PayPal 国际线路规则")
 
     def test_211_google_rules_exist(self):
         """测试: Google 规则必须存在"""
         google_rules = [r for r in self.yaml_rules
-                       if isinstance(r, str) and '大厂 · 谷歌' in r]
+                       if isinstance(r, str) and '大厂 · Google' in r]
         self.assertGreater(len(google_rules), 0, "缺少 Google 规则")
 
     def test_212_apple_rules_exist(self):
         """测试: Apple 规则必须存在"""
         apple_rules = [r for r in self.yaml_rules
-                      if isinstance(r, str) and '大厂 · 苹果' in r]
+                      if isinstance(r, str) and '大厂 · Apple' in r]
         self.assertGreater(len(apple_rules), 0, "缺少 Apple 规则")
 
     def test_213_microsoft_rules_exist(self):
         """测试: Microsoft 规则必须存在"""
         ms_rules = [r for r in self.yaml_rules
-                   if isinstance(r, str) and '大厂 · 微软' in r]
+                   if isinstance(r, str) and r == 'GEOSITE,microsoft,底座 · 国内直连']
         ms_cross_rules = [r for r in self.yaml_rules
-                         if isinstance(r, str) and '大厂 · 微软跨境' in r]
+                         if isinstance(r, str) and r == 'DOMAIN-SUFFIX,copilot.microsoft.com,底座 · 海外代理']
         self.assertGreater(len(ms_rules), 0, "缺少 Microsoft 规则")
         self.assertGreater(len(ms_cross_rules), 0, "缺少 Microsoft 跨境规则")
 
     def test_214_cn_direct_rules_exist(self):
         """测试: A 组规则必须存在"""
         cn_rules = [r for r in self.yaml_rules
-                   if isinstance(r, str) and '底座 · 国内出口' in r]
+                   if isinstance(r, str) and '底座 · 国内直连' in r]
         self.assertGreater(len(cn_rules), 0, "缺少A 组规则")
 
         # 检查 GEOSITE,cn 和 GEOIP,cn
@@ -633,8 +604,8 @@ class TestRules(unittest.TestCase):
         geo_rules = [r for r in self.yaml_rules
                     if isinstance(r, str) and 'geolocation-!cn' in r]
         self.assertEqual(len(geo_rules), 1, "应该有且只有一条 geolocation-!cn 规则")
-        self.assertIn('底座 · 代理出口', geo_rules[0],
-                     "geolocation-!cn 应该指向 底座 · 代理出口")
+        self.assertIn('底座 · 海外代理', geo_rules[0],
+                     "geolocation-!cn 应该指向 底座 · 海外代理")
 
     def test_217_ads_rules_exist(self):
         """测试: 广告拦截规则必须存在"""
@@ -729,13 +700,13 @@ class TestOrderAndCompleteness(unittest.TestCase):
         cls.group_order = [g['name'] for g in cls.proxy_groups]
 
     def test_400_display_order(self):
-        expected = ['系统 · QUIC 控制', '场景 · AI 服务', '大厂 · Cursor', '验证 · 期望代理', '验证 · 期望直连', '办公 · 滴滴内网', '大厂 · 苹果', '底座 · 国内出口', '底座 · 代理出口', '底座 · 最优节点', '场景 · 即时通讯', '大厂 · 谷歌', '系统 · 漏网之鱼', '大厂 · TikTok', '大厂 · 脸书系', '大厂 · 微软', '大厂 · 微软跨境', 'PayPal · 国内线路', 'PayPal · 国际线路', '场景 · 海外音影社', '场景 · 开发源站', '场景 · 学术与数据', '场景 · 游戏平台', '系统 · WebRTC', '系统 · 广告拦截', '系统 · 应用遥测净化', '地区 · 美国节点', '地区 · 其它国家']
+        expected = ['场景 · AI 服务', '大厂 · Cursor', '验证 · 期望代理', '验证 · 期望直连', '办公 · 滴滴内网', '大厂 · Apple', '底座 · 国内直连', '底座 · 海外代理', '系统 · 拦截', '底座 · 自动最优', '地区 · 美国节点', '地区 · 其它国家', '场景 · 即时通讯', '大厂 · Google', '大厂 · TikTok', '系统 · 漏网之鱼', '场景 · 开发源站', '场景 · 学术与数据', '系统 · WebRTC', '系统 · 广告拦截', '系统 · 应用遥测净化', 'GLOBAL']
         self.assertEqual(self.group_order, expected)
 
 
-    def test_401_quic_first_and_regions_last(self):
-        self.assertEqual(self.group_order[0], '系统 · QUIC 控制')
-        self.assertEqual(self.group_order[-1], '地区 · 其它国家')
+    def test_401_ai_first_and_regions_after_optimum(self):
+        self.assertEqual(self.group_order[0], '场景 · AI 服务')
+        self.assertEqual(self.group_order[9:12], ['底座 · 自动最优', '地区 · 美国节点', '地区 · 其它国家'])
 
     def test_402_all_region_groups_present(self):
         """测试: 所有地区组都必须存在且完整"""
@@ -809,7 +780,7 @@ class TestSpecificRules(unittest.TestCase):
     def test_501_fcm_before_google(self):
         """测试: FCM 规则必须在 Google 规则之前"""
         fcm_indices = [i for i, r in enumerate(self.yaml_rules)
-                      if isinstance(r, str) and ',大厂 · 谷歌' in r and ('mtalk' in r or 'IP-CIDR' in r)]
+                      if isinstance(r, str) and ',大厂 · Google' in r and ('mtalk' in r or 'IP-CIDR' in r)]
         google_indices = [i for i, r in enumerate(self.yaml_rules)
                          if isinstance(r, str) and r.startswith('GEOSITE,google,')]
 
@@ -820,9 +791,9 @@ class TestSpecificRules(unittest.TestCase):
     def test_502_microsoft_cross_before_microsoft(self):
         """测试: 微软跨境规则必须在微软主规则之前"""
         cross_indices = [i for i, r in enumerate(self.yaml_rules)
-                        if isinstance(r, str) and '大厂 · 微软跨境' in r]
+                        if isinstance(r, str) and r == 'DOMAIN-SUFFIX,copilot.microsoft.com,底座 · 海外代理']
         ms_indices = [i for i, r in enumerate(self.yaml_rules)
-                     if isinstance(r, str) and '大厂 · 微软' in r and 'GEOSITE,microsoft' in r]
+                     if isinstance(r, str) and '底座 · 国内直连' in r and 'GEOSITE,microsoft' in r]
 
         if cross_indices and ms_indices:
             self.assertLess(max(cross_indices), min(ms_indices),
@@ -842,22 +813,22 @@ class TestSpecificRules(unittest.TestCase):
     def test_504_paypal_cn_before_paypal_intl(self):
         """测试: PayPal 国内规则应该在国际规则之前"""
         cn_indices = [i for i, r in enumerate(self.yaml_rules)
-                     if isinstance(r, str) and 'PayPal · 国内线路' in r]
+                     if isinstance(r, str) and r == 'DOMAIN-SUFFIX,paypal.cn,底座 · 国内直连']
         intl_indices = [i for i, r in enumerate(self.yaml_rules)
-                       if isinstance(r, str) and 'PayPal · 国际线路' in r]
+                       if isinstance(r, str) and r == 'GEOSITE,paypal,底座 · 海外代理']
 
         if cn_indices and intl_indices:
             self.assertLess(max(cn_indices), min(intl_indices),
                           "PayPal 国内规则应该在国际规则之前")
 
     def test_505_openwrt_ai_in_manual(self):
-        """测试: openwrt.ai 域名应该在 底座 · 代理出口 组"""
+        """测试: openwrt.ai 域名应该在 底座 · 海外代理 组"""
         openwrt_rules = [r for r in self.yaml_rules
                         if isinstance(r, str) and 'openwrt.ai' in r]
         if openwrt_rules:
             for rule in openwrt_rules:
-                self.assertIn('底座 · 代理出口', rule,
-                            f"openwrt.ai 应该指向 底座 · 代理出口: {rule}")
+                self.assertIn('底座 · 海外代理', rule,
+                            f"openwrt.ai 应该指向 底座 · 海外代理: {rule}")
 
 
 def run_tests():
