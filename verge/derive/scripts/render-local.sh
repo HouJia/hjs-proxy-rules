@@ -274,7 +274,7 @@ done <"${TEMPLATE}" >"${tmp_ini}"
       else
         continue
       fi
-      if [[ "${rule_def}" =~ ^clash-domain:(https?://[^,]+),([0-9]+),clash-format=yaml$ ]]; then
+      if [[ "${rule_def}" =~ ^clash-domain:(https?://[^,]+),([0-9]+)[|]clash-format=yaml$ ]]; then
         provider_url="${BASH_REMATCH[1]}"
         provider_interval="${BASH_REMATCH[2]}"
         if [[ "${has_providers}" -eq 0 ]]; then

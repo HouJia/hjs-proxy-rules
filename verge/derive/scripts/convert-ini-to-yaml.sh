@@ -273,7 +273,7 @@ parse_rule_providers() {
       fi
 
       # 原生域名规则集的格式由模板指定
-      if [[ "${rule_def}" =~ ^clash-domain:(https?://[^,]+),([0-9]+),clash-format=yaml$ ]]; then
+      if [[ "${rule_def}" =~ ^clash-domain:(https?://[^,]+),([0-9]+)[|]clash-format=yaml$ ]]; then
         provider_url="${BASH_REMATCH[1]}"
         provider_interval="${BASH_REMATCH[2]}"
         if [[ "${has_providers}" -eq 0 ]]; then
