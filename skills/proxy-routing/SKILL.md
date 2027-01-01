@@ -8,7 +8,7 @@ description: 在本仓库维护 Mihomo 分流规则，生成公开 INI、检查�
 从仓库根目录操作。需要 Python 3、Bash，生成本地 YAML 另需 PyYAML。使用项目隔离环境。遇到不支持的内核先说明缺失能力。
 
 1. 从连接记录核实进程、目标、命中和期望出口。用同一目标的其他进程复验。首次发现的问题留在本机，确认稳定后才改公开片段。专属进程放在 01-ai-process.ini，域名放在 30-ai.ini，二者引用同一个AI 服务组。不要匹配所有浏览器或解释器。
-统一模板保留国内出口、代理出口与漏网之鱼。国内出口允许直连，代理出口和代理服务排除直连与国内出口。国家聚合按订阅清单生成，静态模板保留美国和其它国家作为筛选入口。
+统一模板保留国内出口、代理出口与漏网之鱼。国内出口允许直连，代理出口和代理服务排除直连与国内出口，Cursor 可手选直连。苹果、滴滴办公和期望直连默认直连，腾讯跟随国内出口。谷歌和 TikTok 优先美国节点。国家聚合按订阅清单生成，静态模板保留美国和其它国家作为筛选入口。
 
 2. 运行 bash verge/derive/scripts/compose-ini.sh -o verge/template/config-template.ini，再执行 python3 tools/public.py test 和 python3 tools/public.py index。隔离构建只用 python3 tools/public.py build。history 命令只读扫描本地已有历史，发现线索不要打印原文、改写历史或把秘密写进测试。
 3. 在没有私人文件的干净副本运行 bash verge/derive/scripts/render-local.sh。用自己控制的转换服务选取已发布的公开模板，输入节点订阅，选择 Clash，生成链接。链接本身可包含凭据。切勿用公开短链或上传功能处理私有数据。

@@ -319,26 +319,18 @@ class TestProxyGroups(unittest.TestCase):
                            "大厂 · TikTok 的第一个选项应该是 地区 · 美国节点")
 
     def test_112_google_group_default_preference(self):
-        """测试: 大厂 · 谷歌 默认优先代理出口"""
-        group = self.yaml_group_map.get('大厂 · 谷歌')
-        self.assertIsNotNone(group)
-        proxies = group.get('proxies', [])
-
-        self.assertIn('地区 · 美国节点', proxies)
-        if len(proxies) > 0:
-            self.assertEqual(proxies[0], '底座 · 代理出口',
-                           "大厂 · 谷歌 的第一个选项应该是 底座 · 代理出口")
+        proxies = self.yaml_group_map['大厂 · 谷歌']['proxies']
+        self.assertEqual(proxies[0], '地区 · 美国节点')
+        self.assertIn('底座 · 代理出口', proxies)
 
     def test_113_apple_microsoft_default_direct(self):
-        """测试: 苹果和微软组默认优先直连"""
-        groups_to_check = ['大厂 · 苹果', '大厂 · 微软']
-        for name in groups_to_check:
-            group = self.yaml_group_map.get(name)
-            self.assertIsNotNone(group, f"找不到组: {name}")
-            proxies = group.get('proxies', [])
-            if len(proxies) > 0:
-                self.assertEqual(proxies[0], '底座 · 国内出口',
-                               f"{name} 的第一个选项应该是 底座 · 国内出口")
+        for name in ('大厂 · 苹果', '办公 · 滴滴内网', '验证 · 期望直连'):
+            proxies = self.yaml_group_map[name]['proxies']
+            self.assertEqual(proxies[0], 'DIRECT')
+            self.assertIn('底座 · 国内出口', proxies)
+        self.assertEqual(self.yaml_group_map['大厂 · 微软']['proxies'][0], '底座 · 国内出口')
+        self.assertEqual(self.yaml_data['rules'].count('GEOSITE,tencent,底座 · 国内出口'), 1)
+        self.assertNotIn('GEOSITE,tencent,DIRECT', self.yaml_data['rules'])
 
     def test_114_ad_block_first_option_reject(self):
         """测试: 广告拦截组第一个选项必须是 REJECT"""
@@ -410,7 +402,11 @@ class TestProxyGroups(unittest.TestCase):
         for name in ('底座 · 代理出口','场景 · AI 服务','大厂 · Cursor','大厂 · 谷歌','大厂 · TikTok','系统 · 漏网之鱼'):
             choices = groups[name]['proxies']
             self.assertIn('REJECT', choices)
-            self.assertNotIn('DIRECT', choices)
+            if name == '大厂 · Cursor':
+                self.assertEqual(choices[0], '底座 · 代理出口')
+                self.assertIn('DIRECT', choices)
+            else:
+                self.assertNotIn('DIRECT', choices)
             self.assertNotIn('底座 · 国内出口', choices)
             if name != '底座 · 代理出口':
                 self.assertIn('底座 · 代理出口', choices)
