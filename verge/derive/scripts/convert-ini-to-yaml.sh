@@ -11,9 +11,6 @@
 # =============================================================================
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PARTS="${ROOT}/derive/parts"
-RUNTIME_FILE="${PARTS}/10-runtime-verge-mihomo.yaml"
 INI_PATH=""
 OUT_PATH=""
 
@@ -42,7 +39,6 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ -f "${INI_PATH}" ]] || { echo "error: 找不到输入文件 ${INI_PATH}" >&2; exit 2; }
-[[ -f "${RUNTIME_FILE}" ]] || { echo "error: 找不到运行时配置文件 ${RUNTIME_FILE}" >&2; exit 2; }
 
 # 解析 INI 的 custom_proxy_group 行，输出 YAML 格式
 proxy_group_exclude_filter() {
@@ -228,7 +224,9 @@ parse_rules() {
           echo "  - MATCH,${group_name}"
         fi
       else
-        # 远程规则: URL，跳过（在 rule-providers 中处理）
+        if [[ "$rule_def" == clash-domain:https://*/reject.txt,* ]]; then
+          echo "  - RULE-SET,reject-loyal,$group_name"
+        fi
         continue
       fi
     fi
@@ -274,8 +272,10 @@ parse_rule_providers() {
         continue
       fi
 
-      # 判断是远程规则（以 http 开头）
-      if [[ "${rule_def}" =~ ^https?:// ]]; then
+      # 原生域名规则集的格式由模板指定
+      if [[ "${rule_def}" =~ ^clash-domain:(https?://[^,]+),([0-9]+),clash-format=yaml$ ]]; then
+        provider_url="${BASH_REMATCH[1]}"
+        provider_interval="${BASH_REMATCH[2]}"
         if [[ "${has_providers}" -eq 0 ]]; then
           echo "rule-providers:"
           has_providers=1
@@ -290,10 +290,10 @@ parse_rule_providers() {
         echo "  ${provider_name}:"
         echo "    type: http"
         echo "    behavior: domain"
-        echo "    format: text"
-        echo "    url: ${rule_def}"
-        echo "    path: ./ruleset/${provider_name}.txt"
-        echo "    interval: 86400"
+        echo "    format: yaml"
+        echo "    url: ${provider_url}"
+        echo "    path: ./ruleset/${provider_name}.yaml"
+        echo "    interval: ${provider_interval}"
 
         # 只处理第一个远程规则（避免重复）
         break
@@ -310,10 +310,6 @@ emit() {
   echo "# 源文件：由 convert-ini-to-yaml.sh 从 INI 真值源转换生成"
   echo "# 警告：本文件为自动生成产物，修改请编辑 verge/derive/parts/*.ini"
   echo "# ============================================================================="
-  echo ""
-
-  # 输出运行时配置
-  cat "${RUNTIME_FILE}"
   echo ""
 
   # 输出 proxy-groups

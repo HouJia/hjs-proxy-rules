@@ -506,6 +506,15 @@ class TestRules(unittest.TestCase):
         ip_rules = [r for r in tg_rules if 'IP-CIDR' in r]
         self.assertGreater(len(ip_rules), 0, "Telegram 应该有 IP-CIDR 规则")
 
+    def test_native_ad_domains(self):
+        provider = self.yaml_data['rule-providers']['reject-loyal']
+        self.assertEqual(provider['behavior'], 'domain')
+        self.assertEqual(provider['format'], 'yaml')
+        self.assertEqual(provider['interval'], 86400)
+        self.assertEqual(provider['url'], 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/reject.txt')
+        self.assertIn('RULE-SET,reject-loyal,系统 · 广告拦截', self.yaml_rules)
+        self.assertIn('GEOSITE,category-ads-all,系统 · 广告拦截', self.yaml_rules)
+
     def test_service_rules_precede_parent_categories(self):
         rules = self.yaml_rules
         for specific, general in (
@@ -521,6 +530,10 @@ class TestRules(unittest.TestCase):
         self.assertIn('DOMAIN,accounts.spacexsi.com,大厂 · Cursor', rules)
         self.assertIn('DOMAIN-SUFFIX,grokusercontent.com,大厂 · Cursor', rules)
         self.assertIn('GEOSITE,cursor,大厂 · Cursor', rules)
+        self.assertIn('GEOSITE,xai,大厂 · Cursor', rules)
+        self.assertIn('PROCESS-NAME,Cursor,大厂 · Cursor', rules)
+        for domain in ('cursor.com', 'cursor.sh', 'cursorapi.com', 'cursor-cdn.com', 'grok.com', 'x.ai'):
+            self.assertNotIn(f'DOMAIN-SUFFIX,{domain},大厂 · Cursor', rules)
         self.assertIn('GEOSITE,telegram,场景 · 即时通讯', rules)
         self.assertIn('GEOSITE,discord,场景 · 即时通讯', rules)
         self.assertNotIn('GEOSITE,discord,场景 · 海外音影社', rules)

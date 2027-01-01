@@ -274,7 +274,9 @@ done <"${TEMPLATE}" >"${tmp_ini}"
       else
         continue
       fi
-      if [[ "${rule_def}" =~ ^https?:// ]]; then
+      if [[ "${rule_def}" =~ ^clash-domain:(https?://[^,]+),([0-9]+),clash-format=yaml$ ]]; then
+        provider_url="${BASH_REMATCH[1]}"
+        provider_interval="${BASH_REMATCH[2]}"
         if [[ "${has_providers}" -eq 0 ]]; then
           echo "rule-providers:"
           has_providers=1
@@ -286,10 +288,10 @@ done <"${TEMPLATE}" >"${tmp_ini}"
         echo "  ${provider_name}:"
         echo "    type: http"
         echo "    behavior: domain"
-        echo "    format: text"
-        echo "    url: ${rule_def}"
-        echo "    path: ./ruleset/${provider_name}.txt"
-        echo "    interval: 86400"
+        echo "    format: yaml"
+        echo "    url: ${provider_url}"
+        echo "    path: ./ruleset/${provider_name}.yaml"
+        echo "    interval: ${provider_interval}"
         break
       fi
     fi
@@ -414,7 +416,7 @@ done <"${TEMPLATE}" >"${tmp_ini}"
           continue
         fi
 
-        if [[ "$rule_def" == https://*/reject.txt ]]; then
+        if [[ "$rule_def" == clash-domain:https://*/reject.txt,* ]]; then
           echo "  - RULE-SET,reject-loyal,$group_name"
           continue
         fi
