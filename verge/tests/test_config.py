@@ -506,6 +506,25 @@ class TestRules(unittest.TestCase):
         ip_rules = [r for r in tg_rules if 'IP-CIDR' in r]
         self.assertGreater(len(ip_rules), 0, "Telegram 应该有 IP-CIDR 规则")
 
+    def test_service_rules_precede_parent_categories(self):
+        rules = self.yaml_rules
+        for specific, general in (
+            ('GEOSITE,whatsapp,场景 · 即时通讯', 'GEOSITE,meta,大厂 · 脸书系'),
+            ('GEOSITE,xbox,场景 · 游戏平台', 'GEOSITE,microsoft,大厂 · 微软'),
+            ('GEOSITE,xai,大厂 · Cursor', 'GEOSITE,twitter,场景 · 海外音影社'),
+            ('GEOSITE,github-copilot,场景 · AI 服务', 'GEOSITE,github,场景 · 开发源站'),
+            ('GEOSITE,google-gemini,场景 · AI 服务', 'GEOSITE,google,大厂 · 谷歌'),
+            ('GEOSITE,golang,场景 · 开发源站', 'GEOSITE,google,大厂 · 谷歌'),
+        ):
+            self.assertEqual(rules.count(specific), 1)
+            self.assertLess(rules.index(specific), rules.index(general))
+        self.assertIn('DOMAIN,accounts.spacexsi.com,大厂 · Cursor', rules)
+        self.assertIn('DOMAIN-SUFFIX,grokusercontent.com,大厂 · Cursor', rules)
+        self.assertIn('GEOSITE,cursor,大厂 · Cursor', rules)
+        self.assertIn('GEOSITE,telegram,场景 · 即时通讯', rules)
+        self.assertIn('GEOSITE,discord,场景 · 即时通讯', rules)
+        self.assertNotIn('GEOSITE,discord,场景 · 海外音影社', rules)
+
     def test_205_fcm_rules_exist(self):
         """测试: FCM 推送规则必须存在"""
         fcm_rules = [r for r in self.yaml_rules
@@ -768,7 +787,7 @@ class TestSpecificRules(unittest.TestCase):
         scholar_indices = [i for i, r in enumerate(self.yaml_rules)
                           if isinstance(r, str) and 'category-scholar-!cn' in r]
         google_indices = [i for i, r in enumerate(self.yaml_rules)
-                         if isinstance(r, str) and r.startswith('GEOSITE,google')]
+                         if isinstance(r, str) and r.startswith('GEOSITE,google,')]
 
         if scholar_indices and google_indices:
             self.assertLess(min(scholar_indices), min(google_indices),
@@ -779,7 +798,7 @@ class TestSpecificRules(unittest.TestCase):
         fcm_indices = [i for i, r in enumerate(self.yaml_rules)
                       if isinstance(r, str) and ',大厂 · 谷歌' in r and ('mtalk' in r or 'IP-CIDR' in r)]
         google_indices = [i for i, r in enumerate(self.yaml_rules)
-                         if isinstance(r, str) and r.startswith('GEOSITE,google')]
+                         if isinstance(r, str) and r.startswith('GEOSITE,google,')]
 
         if fcm_indices and google_indices:
             self.assertLess(max(fcm_indices), min(google_indices),
