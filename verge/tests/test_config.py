@@ -319,14 +319,15 @@ class TestProxyGroups(unittest.TestCase):
                            "大厂 · TikTok 的第一个选项应该是 地区 · 美国节点")
 
     def test_112_google_group_default_preference(self):
-        """测试: 大厂 · 谷歌 默认优先美国节点"""
+        """测试: 大厂 · 谷歌 默认优先代理出口"""
         group = self.yaml_group_map.get('大厂 · 谷歌')
         self.assertIsNotNone(group)
         proxies = group.get('proxies', [])
 
+        self.assertIn('地区 · 美国节点', proxies)
         if len(proxies) > 0:
-            self.assertEqual(proxies[0], '地区 · 美国节点',
-                           "大厂 · 谷歌 的第一个选项应该是 地区 · 美国节点")
+            self.assertEqual(proxies[0], '底座 · 代理出口',
+                           "大厂 · 谷歌 的第一个选项应该是 底座 · 代理出口")
 
     def test_113_apple_microsoft_default_direct(self):
         """测试: 苹果和微软组默认优先直连"""
